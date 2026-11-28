@@ -312,6 +312,8 @@ public class TBot {
 
     // пороги ставки: очікуваний виграш (ставка * (2P - 1)) за рівнями Студент, Геній, Легенда; частка успіху на бочці
     private static final double[] BID_EV = {40, 30, 26};
+    // поправка на обережність імітації: у розіграші бот грає краще за випадкові світи
+    private static final int[] BONUS = {0, 4, 6, -6};
     private static final double BARREL_P = 0.30;
     public final int level;
     private final Random rnd;
@@ -604,7 +606,7 @@ public class TBot {
         int N = level == STUDENT ? 14 : (level == GENIUS ? 36 : 80);
         int[] raw = rawAfterTalon(e, p, N);
         int c = e.onBarrel[p] ? Math.max(mn, TEngine.BARREL_MIN_BID) : mn;
-        double pr = share(raw, c);
+        double pr = share(raw, c - BONUS[level]);
         if (e.onBarrel[p]) return mn <= 125 && pr >= BARREL_P ? mn : 0;
         double ev = c * (2 * pr - 1);
         double need = BID_EV[level - 1];
@@ -665,7 +667,7 @@ public class TBot {
         int bestC = lo;
         double bestEv = -1e9;
         for (int c = lo; c <= hi; c += TEngine.STEP) {
-            double pr = share(raw, c);
+            double pr = share(raw, c - BONUS[level]);
             double ev = c * (2 * pr - 1);
             if (level == STUDENT && pr < 0.7) ev -= 40;
             if (ev > bestEv + 1e-9) {

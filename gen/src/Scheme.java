@@ -26,13 +26,13 @@ public class Scheme {
     // порядок як у Bg.NAMES: Сукно, Ніч, Захід, Океан, Ромби, Горошок, Дерево
     // вода — світлі пастельні кольори, контрастні до теми
     public static final Scheme[] ALL = {
-        new Scheme(0xFF1B5E3A, 0xFF0F3D26, 0xFFD3C8F2),
-        new Scheme(0xFF12121C, 0xFF37474F, 0xFFB7E6EC),
-        new Scheme(0xFF3B1D3A, 0xFF8E3B2C, 0xFFB6EDE0),
+        new Scheme(0xFF1B5E3A, 0xFF1E88A8, 0xFFD3C8F2),
+        new Scheme(0xFF12121C, 0xFF4A6FA5, 0xFFB7E6EC),
+        new Scheme(0xFF3B1D3A, 0xFF00897B, 0xFFB6EDE0),
         new Scheme(0xFF0D2847, 0xFF1565C0, 0xFFFFDAB9),
-        new Scheme(0xFF2A2250, 0xFF5E35B1, 0xFFF5F0B2),
-        new Scheme(0xFF3A1D2C, 0xFF8E2D5A, 0xFFC4EBC9),
-        new Scheme(0xFF3E2C1E, 0xFF5D4037, 0xFFBEE0F6)
+        new Scheme(0xFF2A2250, 0xFFD2685F, 0xFFF5F0B2),
+        new Scheme(0xFF3A1D2C, 0xFF1E9C8F, 0xFFC4EBC9),
+        new Scheme(0xFF3E2C1E, 0xFFB86B2E, 0xFFBEE0F6)
     };
     public static Scheme cur = ALL[0];
 

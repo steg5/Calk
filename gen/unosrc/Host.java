@@ -697,6 +697,18 @@ public class Host {
             botTick();
             return;
         }
+        // один пристрій = один гравець: старий запис (дубль або мертве з'єднання) замінюється
+        if (cid.length() > 0) {
+            for (int k = ps.size() - 1; k >= 0; k--) {
+                P q = ps.get(k);
+                if (q != me && cid.equals(q.cid)) {
+                    Link ol = q.link;
+                    q.link = null;
+                    ps.remove(k);
+                    if (ol != null && ol != l) ol.close();
+                }
+            }
+        }
         if (ps.size() >= MAXP) {
             l.send("FULL");
             l.close();

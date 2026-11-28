@@ -68,7 +68,42 @@ public class Avatars {
         }
     }
 
+    private static final HashMap<String, Bitmap> AC = new HashMap<String, Bitmap>();
+    private static final Paint BP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private static boolean inAc;
+
+    // аватар без фото малюється один раз у картинку (разом із головою над колом), далі — drawBitmap
     public static void draw(Canvas c, float cx, float cy, float r, int avatar, Bitmap photo) {
+        int ri = Math.round(r);
+        if (photo != null || inAc || ri < 6 || ri > 200) {
+            drawRaw(c, cx, cy, r, avatar, photo);
+            return;
+        }
+        int S = ri * 6;
+        String key = avatar + "|" + ri;
+        Bitmap b = AC.get(key);
+        if (b == null) {
+            if (AC.size() > 48) AC.clear();
+            try {
+                b = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+                Canvas bc = new Canvas(b);
+                inAc = true;
+                drawRaw(bc, S / 2f, S / 2f, ri, avatar, null);
+            } catch (Throwable e) {
+                b = null;
+            } finally {
+                inAc = false;
+            }
+            if (b == null) {
+                drawRaw(c, cx, cy, r, avatar, photo);
+                return;
+            }
+            AC.put(key, b);
+        }
+        c.drawBitmap(b, cx - S / 2f, cy - S / 2f, BP);
+    }
+
+    private static void drawRaw(Canvas c, float cx, float cy, float r, int avatar, Bitmap photo) {
         c.save();
         CLIP.reset();
         CLIP.addCircle(cx, cy, r, Path.Direction.CW);

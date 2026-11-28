@@ -55,7 +55,15 @@ public class CardPainter {
     }
 
     // dim: 0 — світла, 1 — неактивна (на 20% світліша, ніж раніше)
-    public void draw(Canvas c, Card k, float x, float y, float w, float h, int dim) {
+    public void draw(Canvas c, final Card k, float x, float y, float w, float h, final int dim) {
+        CardCache.draw(c, "U" + th.title + th.style + "|" + k.enc() + "|" + dim, x, y, w, h, new CardCache.Painter() {
+            public void paint(Canvas cc, float xx, float yy, float ww, float hh) {
+                drawRaw(cc, k, xx, yy, ww, hh, dim);
+            }
+        });
+    }
+
+    private void drawRaw(Canvas c, Card k, float x, float y, float w, float h, int dim) {
         if (th.style == 0) {
             drawClassic(c, k, x, y, w, h);
         } else {
@@ -325,6 +333,14 @@ public class CardPainter {
     }
 
     public void back(Canvas c, float x, float y, float w, float h) {
+        CardCache.draw(c, "B" + th.title + th.style, x, y, w, h, new CardCache.Painter() {
+            public void paint(Canvas cc, float xx, float yy, float ww, float hh) {
+                backRaw(cc, xx, yy, ww, hh);
+            }
+        });
+    }
+
+    private void backRaw(Canvas c, float x, float y, float w, float h) {
         body(c, x, y, w, h, th.black);
         c.save();
         c.clipRect(x + w * 0.04f, y + w * 0.04f, x + w * 0.96f, y + h - w * 0.04f);

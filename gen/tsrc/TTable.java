@@ -64,7 +64,18 @@ public class TTable extends View {
     private long[] emoUntil = new long[0];
     private String[] emoVal = new String[0];
     private TState g;
-    private Card selGive;
+    private final ArrayList<Card> selGive = new ArrayList<Card>();
+
+    private boolean isSel(Card k) {
+        for (Card q : selGive) if (q.same(k)) return true;
+        return false;
+    }
+
+    private int maxNeed() {
+        int m = 0;
+        if (g != null) for (int i = 0; i < n; i++) if (i != me) m = Math.max(m, g.needOf(i));
+        return Math.max(1, m);
+    }
     private String crossEnc;
     private long crossUntil;
     private final java.util.HashMap<Integer, Long> shake = new java.util.HashMap<Integer, Long>();
@@ -77,7 +88,11 @@ public class TTable extends View {
     private final ArrayList<Integer> ghostBy = new ArrayList<Integer>();
     private int ghostWin = -1;
     private long ghostAt;
-    private static final int GHOST_HOLD = 900, GHOST_FADE = 500;
+    private static final int GHOST_SHOW = 750, GHOST_FLY = 350;
+    private final long[] trickAt = new long[8];
+    private final ArrayList<Card> hl = new ArrayList<Card>();
+    private long hlAt, talonAt;
+    private static final int HL_MS = 1800;
 
     private float scroll, downX, downY, startScroll;
     private boolean moved, longFired, dndPress;
@@ -152,10 +167,25 @@ public class TTable extends View {
         TState old = g;
         if (s != null && old != null) {
             if (s.roundNo != old.roundNo) {
-                selGive = null;
+                selGive.clear();
                 ghost.clear();
+                hl.clear();
                 fxSuit = -1;
+                java.util.Arrays.fill(trickAt, 0L);
             } else {
+                long nw = System.currentTimeMillis();
+                if (s.trick.size() > old.trick.size() && s.trickSeq == old.trickSeq) {
+                    for (int k = old.trick.size(); k < s.trick.size() && k < trickAt.length; k++) trickAt[k] = nw;
+                    if (!ghost.isEmpty() && nw - ghostAt < GHOST_SHOW) ghostAt = nw - GHOST_SHOW;
+                } else if (s.trick.isEmpty()) {
+                    java.util.Arrays.fill(trickAt, 0L);
+                }
+                if (s.phase == TEngine.GIVE && old.phase != TEngine.GIVE) talonAt = nw;
+                if (s.phase == TEngine.GIVE && old.phase != TEngine.GIVE && s.decl == me) {
+                    hl.clear();
+                    hl.addAll(s.talon);
+                    hlAt = nw;
+                }
                 for (int k = 0; k < 4 && k < s.marOwner.length && k < old.marOwner.length; k++) {
                     if (old.marOwner[k] < 0 && s.marOwner[k] >= 0) {
                         fxSuit = k;
@@ -173,7 +203,8 @@ public class TTable extends View {
                 }
             }
         }
-        if (s == null || s.phase != TEngine.GIVE || s.decl != me || (selGive != null && !holds(s, selGive))) selGive = null;
+        if (s == null || s.phase != TEngine.GIVE || s.decl != me) selGive.clear();
+        else for (int q = selGive.size() - 1; q >= 0; q--) if (!holds(s, selGive.get(q))) selGive.remove(q);
         g = s;
         invalidate();
     }
@@ -241,7 +272,7 @@ public class TTable extends View {
             sx[me] = u * 1.35f;
             sy[me] = H - u * 1.85f;
             int m = n - 1;
-            float top = u * 1.3f, side = u * 4.0f;
+            float top = u * 1.35f, side = u * 4.0f;
             for (int q = 1; q <= m; q++) {
                 int idx = (me + q) % n;
                 float px, py;
@@ -291,7 +322,8 @@ public class TTable extends View {
                 marCard[at] = c;
             }
         }
-        float bw = u * 2.7f, bh = u * 0.85f, gp = u * 0.2f;
+        float gp = u * 0.2f, bh = u * 0.85f;
+        float bw = Math.min(u * 3.3f, (areaR - areaL - gp * (marCnt - 1)) / Math.max(1, marCnt));
         float y = hTop - hRaise - bh - u * 0.15f;
         float xr = areaR;
         for (int k = 0; k < marCnt; k++) {
@@ -381,42 +413,37 @@ public class TTable extends View {
         // прикуп і підказки в центрі
         if (g.phase == TEngine.BID) {
             int tn = g.talonSize;
-            for (int i = 0; i < tn; i++) painter.back(c, cxC - tcw / 2f + (i - (tn - 1) / 2f) * u * 0.5f, cyC - tch / 2f, tcw, tch);
+            for (int i = 0; i < tn; i++) painter.back(c, cxC - tcw / 2f + (i - (tn - 1) / 2f) * u * 0.5f, cyC - tch / 2f - u * 0.3f, tcw, tch);
             String s = g.bidder >= 0 && g.bidder < n ? "Ставка " + g.bid + " (" + cut(names[g.bidder], 10) + ")" : "Торги від 100";
-            pill(c, cxC, cyC + tch / 2f + u * 0.55f, s, 0x99000000, TXT, u * 0.34f);
+            pill(c, cxC, cyC + tch / 2f + u * 0.1f, s, 0x99000000, TXT, u * 0.34f);
         } else if (g.phase == TEngine.GIVE || g.phase == TEngine.FINAL) {
             ArrayList<Card> tl = g.talon;
-            int tn = tl.size() > 0 ? tl.size() : 0;
+            int tn = (g.decl == me || now - talonAt > 2200) ? 0 : tl.size();
+            if (tn > 0) anim = true;
             for (int i = 0; i < tn; i++) painter.draw(c, tl.get(i), cxC - tcw / 2f + (i - (tn - 1) / 2f) * tcw * 1.05f, cyC - tch / 2f - u * 0.3f, tcw, tch, 0);
             String who = g.decl >= 0 && g.decl < n ? cut(names[g.decl], 10) : "";
             String s;
-            if (g.phase == TEngine.GIVE) s = g.decl == me ? "Віддайте карти: карта, потім гравець (" + g.needTotal() + ")" : who + " віддає карти";
+            if (g.phase == TEngine.GIVE) s = g.decl == me ? "Віддайте карти: оберіть карту (у 2 гравців — обидві), потім гравця (" + g.needTotal() + ")" : who + " віддає карти";
             else s = g.decl == me ? "Оголосіть ставку" : who + " оголошує ставку";
-            pill(c, cxC, cyC + tch / 2f + u * 0.45f, s, 0x99000000, TXT, u * 0.32f);
+            pill(c, cxC, cyC + tch / 2f + u * 0.1f, s, 0x99000000, TXT, u * 0.32f);
         }
 
-        // поточна взятка біля гравців
-        for (int k = 0; k < g.trick.size() && k < g.trickBy.length; k++) {
-            int who = g.trickBy[k];
-            if (who < 0 || who >= n) continue;
-            drawTrickCard(c, g.trick.get(k), who, false);
-        }
+        // поточна взятка в центрі
+        if (drawTrick(c, g.trick, g.trickBy, trickAt, now, -1, false)) anim = true;
         long gt = now - ghostAt;
-        if (!ghost.isEmpty() && gt < GHOST_HOLD + GHOST_FADE) {
-            int ga = gt > GHOST_HOLD ? (int) (255 * Math.max(0f, 1f - (gt - GHOST_HOLD) / (float) GHOST_FADE)) : 255;
-            c.saveLayerAlpha(0, 0, W, H, ga, 31);
-            for (int k = 0; k < ghost.size() && k < ghostBy.size(); k++) {
-                int who = ghostBy.get(k);
-                if (who >= 0 && who < n) drawTrickCard(c, ghost.get(k), who, who == ghostWin);
-            }
-            c.restore();
+        if (!ghost.isEmpty() && gt < GHOST_SHOW + GHOST_FLY) {
+            long[] ga = new long[8];
+            ga[ghost.size() - 1] = ghostAt;
+            int[] by = new int[ghostBy.size()];
+            for (int k = 0; k < by.length; k++) by[k] = ghostBy.get(k);
+            drawTrick(c, ghost, by, ga, now, ghostWin, true);
             anim = true;
         }
 
         // анімація мар'яжу
         long ft = now - fxAt;
-        if (fxSuit >= 0 && ft < 1900) {
-            float a = ft < 250 ? ft / 250f : (ft > 1500 ? (1900 - ft) / 400f : 1f);
+        if (fxSuit >= 0 && ft < 800) {
+            float a = ft < 150 ? ft / 150f : (ft > 550 ? (800 - ft) / 250f : 1f);
             float sc = 1f + 0.12f * (float) Math.sin(ft / 120.0);
             int av = (int) (255 * Math.max(0f, Math.min(1f, a)));
             p.setStyle(Paint.Style.FILL);
@@ -449,11 +476,18 @@ public class TTable extends View {
             p.setColor(0xFF37474F);
             c.drawRoundRect(rf, u * 0.25f, u * 0.25f, p);
             painter.suit(c, marSuit[k], r[0] + u * 0.5f, (r[1] + r[3]) / 2f, u * 0.5f, suitInk(marSuit[k]));
+            String ms = "Мар'яж +" + TEngine.MAR[marSuit[k]];
+            float room = r[2] - r[0] - u * 1.05f;
+            float fs = u * 0.34f;
+            tp.setTextSize(fs);
+            while (fs > u * 0.2f && tp.measureText(ms) > room) {
+                fs -= u * 0.01f;
+                tp.setTextSize(fs);
+            }
             tp.setTextAlign(Paint.Align.LEFT);
-            tp.setTextSize(u * 0.36f);
             tp.setStyle(Paint.Style.FILL);
             tp.setColor(0xFF263238);
-            c.drawText("Мар'яж +" + TEngine.MAR[marSuit[k]], r[0] + u * 0.9f, (r[1] + r[3]) / 2f + u * 0.13f, tp);
+            c.drawText(ms, r[0] + u * 0.9f, (r[1] + r[3]) / 2f + fs * 0.36f, tp);
             if (pulse > 0.99) anim = true;
         }
 
@@ -464,12 +498,26 @@ public class TTable extends View {
         for (int i = 0; i < g.hand.size(); i++) {
             boolean lg = g.legal.get(i);
             boolean lit = !pausedNow && (lg || !hint);
-            boolean sel = selGive != null && selGive.same(g.hand.get(i));
+            boolean sel = isSel(g.hand.get(i));
             boolean up = !pausedNow && ((lg && hint) || sel);
             float x = hx[i];
             float y = hTop - (up ? hRaise * (sel ? 2.2f : 1f) : 0);
             Card hc = g.hand.get(i);
+            long hage = now - hlAt;
+            boolean glow = false;
+            if (!hl.isEmpty() && hage < HL_MS) {
+                for (Card q : hl) if (q.same(hc)) glow = true;
+            }
             painter.draw(c, hc, x, y, hCw, hCh, lit ? 0 : 1);
+            if (glow) {
+                int ga = (int) (255 * (1f - hage / (float) HL_MS));
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(u * 0.1f);
+                p.setColor((ga << 24) | 0x00FFFFFF);
+                rf.set(x, y, x + hCw, y + hCh);
+                c.drawRoundRect(rf, hCw * 0.1f, hCw * 0.1f, p);
+                anim = true;
+            }
             if (sel) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(u * 0.1f);
@@ -509,7 +557,7 @@ public class TTable extends View {
         if (giving) {
             boolean any = false;
             for (int i = 0; i < n; i++) if (i != me && g.needOf(i) > 0) any = true;
-            if (any && selGive != null) anim = true;
+            if (any && !selGive.isEmpty()) anim = true;
         }
 
         if (pausedNow) {
@@ -557,16 +605,88 @@ public class TTable extends View {
         if (anim) postInvalidateDelayed(40);
     }
 
-    private void drawTrickCard(Canvas c, Card k, int who, boolean win) {
-        float x = slotX(who) - tcw / 2f, y = slotY(who) - tch / 2f;
-        painter.draw(c, k, x, y, tcw, tch, 0);
-        if (win) {
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(u * 0.1f);
-            p.setColor(0xFFFFD54F);
-            rf.set(x, y, x + tcw, y + tch);
-            c.drawRoundRect(rf, tcw * 0.1f, tcw * 0.1f, p);
+    private boolean beatsC(Card a, Card b) {
+        boolean at = g.trump >= 0 && a.c == g.trump, bt = g.trump >= 0 && b.c == g.trump;
+        if (at && !bt) return false;
+        if (bt && !at) return true;
+        if (a.c == b.c) return TEngine.points(b) > TEngine.points(a);
+        return false;
+    }
+
+    private static float lerp(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+
+    // взятка в центрі: ходова лежить, наступна підпливає праворуч; б'є — лягає зверху, не б'є — лишається збоку
+    private boolean drawTrick(Canvas c, ArrayList<Card> cards, int[] by, long[] at, long now, int winner, boolean ghostMode) {
+        int m = cards.size();
+        if (m == 0 || by.length < m || m > 8) return false;
+        boolean anim = false;
+        float px = cxC - u * 1.3f, py = cyC + u * 0.25f, gap = tcw * 1.15f;
+        float[] fx = new float[m], fy = new float[m], bx = new float[m], bY = new float[m];
+        boolean[] bt = new boolean[m];
+        int win = 0, aside = 0, layer = 0;
+        for (int k = 0; k < m; k++) {
+            if (k == 0) {
+                fx[k] = px;
+                fy[k] = py;
+                bx[k] = px;
+                bY[k] = py;
+            } else if (beatsC(cards.get(win), cards.get(k))) {
+                layer++;
+                bx[k] = px + gap * (aside + 1);
+                bY[k] = py;
+                fx[k] = px + u * 0.14f * layer;
+                fy[k] = py - u * 0.1f * layer;
+                bt[k] = true;
+                win = k;
+            } else {
+                aside++;
+                fx[k] = px + gap * aside;
+                fy[k] = py;
+                bx[k] = fx[k];
+                bY[k] = fy[k];
+            }
         }
+        long gt = now - ghostAt;
+        float fly = 0f;
+        if (ghostMode && gt > GHOST_SHOW) fly = Math.min(1f, (gt - GHOST_SHOW) / (float) GHOST_FLY);
+        if (fly > 0f) {
+            float wx = winner >= 0 && winner < n ? sx[winner] : px, wy = winner >= 0 && winner < n ? sy[winner] : py;
+            float l = Math.min(px - tcw, wx - u) - u, r = Math.max(px + gap * 4f, wx + u) + u;
+            float tp0 = Math.min(py - tch, wy - u) - u, bt0 = Math.max(py + tch, wy + u) + u;
+            c.saveLayerAlpha(Math.max(0f, l), Math.max(0f, tp0), Math.min(getWidth(), r), Math.min(getHeight(), bt0), (int) (255 * (1f - fly)), 31);
+        }
+        for (int k = 0; k < m; k++) {
+            int who = by[k];
+            if (who < 0 || who >= n) continue;
+            long age = at[k] == 0 ? Long.MAX_VALUE / 2 : now - at[k];
+            float x, y;
+            if (age < 260) {
+                float tt = age / 260f;
+                tt = 1f - (1f - tt) * (1f - tt);
+                x = lerp(sx[who], fx[k], tt);
+                y = lerp(sy[who], fy[k], tt);
+                anim = true;
+            } else {
+                x = fx[k];
+                y = fy[k];
+            }
+            if (fly > 0f && winner >= 0 && winner < n) {
+                x = lerp(x, sx[winner], fly);
+                y = lerp(y, sy[winner], fly);
+            }
+            painter.draw(c, cards.get(k), x - tcw / 2f, y - tch / 2f, tcw, tch, 0);
+            if (ghostMode && who == winner && gt > 300) {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(u * 0.1f);
+                p.setColor(0xFFFFD54F);
+                rf.set(x - tcw / 2f, y - tch / 2f, x + tcw / 2f, y + tch / 2f);
+                c.drawRoundRect(rf, tcw * 0.1f, tcw * 0.1f, p);
+            }
+        }
+        if (fly > 0f) c.restore();
+        return anim;
     }
 
     private boolean drawPlayer(Canvas c, int idx, float cx, float cy, boolean mine, long now, double pulse) {
@@ -574,7 +694,7 @@ public class TTable extends View {
         boolean anim = false;
         boolean active = !g.over && g.paused < 0 && g.cur == idx;
         int pc = Theme.pcol(idx);
-        boolean giveTarget = g.phase == TEngine.GIVE && g.decl == me && selGive != null && idx != me && g.needOf(idx) > 0;
+        boolean giveTarget = g.phase == TEngine.GIVE && g.decl == me && !selGive.isEmpty() && idx != me && g.needOf(idx) > 0;
         if (active || giveTarget) {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(u * 0.07f);
@@ -667,52 +787,41 @@ public class TTable extends View {
         }
         if (st != null) {
             float py = cy - avR - u * 0.35f;
-            if (cy < u * 2.5f) py = cy + avR + u * 1.4f;
             pill(c, cx, py, st, stFill, stTxt, u * 0.3f);
         }
-        // кількість карт
-        if (!mine && g.countOf(idx) > 0) {
-            String cnum = String.valueOf(g.countOf(idx));
-            float iw = u * 0.66f, ih = u * 0.96f;
-            boolean leftSide = cx > getWidth() * 0.75f;
-            float bx = leftSide ? cx - avR - u * 0.3f - iw : cx + avR + u * 0.3f;
-            float by = cy - ih / 2f;
-            painter.back(c, bx, by, iw, ih);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(0x88000000);
-            rf.set(bx, by, bx + iw, by + ih);
-            c.drawRoundRect(rf, u * 0.1f, u * 0.1f, p);
-            tp.setTextAlign(Paint.Align.CENTER);
-            tp.setTextSize(cnum.length() > 2 ? u * 0.3f : u * 0.4f);
-            tp.setStyle(Paint.Style.STROKE);
-            tp.setStrokeWidth(u * 0.07f);
-            tp.setColor(0xFF000000);
-            c.drawText(cnum, bx + iw / 2f, cy + u * 0.14f, tp);
-            tp.setStyle(Paint.Style.FILL);
-            tp.setColor(TXT);
-            c.drawText(cnum, bx + iw / 2f, cy + u * 0.14f, tp);
-        }
-        // роздаючий
-        if (g.dealer == idx) {
+        // очки, забрані у взятках (кружок на аватарі)
+        if (g.phase == TEngine.PLAY || g.phase == TEngine.END) {
             float rx = cx - avR * 0.9f, ry = cy - avR * 0.8f;
+            String tk = String.valueOf(g.takenOf(idx) + (idx < g.marPts.length ? g.marPts[idx] : 0));
             p.setStyle(Paint.Style.FILL);
             p.setColor(0xFF1565C0);
-            c.drawCircle(rx, ry, u * 0.32f, p);
+            c.drawCircle(rx, ry, u * 0.34f, p);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(u * 0.04f);
             p.setColor(TXT);
-            c.drawCircle(rx, ry, u * 0.32f, p);
+            c.drawCircle(rx, ry, u * 0.34f, p);
             tp.setStyle(Paint.Style.FILL);
             tp.setTextAlign(Paint.Align.CENTER);
-            tp.setTextSize(u * 0.36f);
+            tp.setTextSize(tk.length() > 2 ? u * 0.26f : u * 0.34f);
             tp.setColor(TXT);
-            c.drawText("Д", rx, ry + u * 0.13f, tp);
+            c.drawText(tk, rx, ry + u * 0.12f, tp);
         }
-        if (mine && active) {
-            tp.setTextAlign(Paint.Align.LEFT);
-            tp.setTextSize(u * 0.3f);
-            tp.setColor(pc);
-            c.drawText("Ваш хід!", cx + avR + u * 0.3f, cy + u * 0.1f, tp);
+        // роздаючий: стрілка вправо в кружку внизу зліва
+        if (g.dealer == idx) {
+            float dx = cx - avR * 0.9f, dy = cy + avR * 0.8f, dr = u * 0.3f;
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF1565C0);
+            c.drawCircle(dx, dy, dr, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(u * 0.04f);
+            p.setColor(TXT);
+            c.drawCircle(dx, dy, dr, p);
+            p.setStrokeWidth(u * 0.07f);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            c.drawLine(dx - dr * 0.5f, dy, dx + dr * 0.45f, dy, p);
+            c.drawLine(dx + dr * 0.05f, dy - dr * 0.42f, dx + dr * 0.5f, dy, p);
+            c.drawLine(dx + dr * 0.05f, dy + dr * 0.42f, dx + dr * 0.5f, dy, p);
+            p.setStrokeCap(Paint.Cap.BUTT);
         }
         if (micOk && !bots[idx]) {
             float mx = cx + avR * 0.9f, my = cy + avR * 0.8f;
@@ -891,11 +1000,13 @@ public class TTable extends View {
 
     private void avatarTap(int idx) {
         if (listener == null) return;
-        if (selGive != null && g != null && g.phase == TEngine.GIVE && g.decl == me && idx != me && g.needOf(idx) > 0 && g.paused < 0) {
-            Card k = selGive;
-            selGive = null;
+        if (!selGive.isEmpty() && g != null && g.phase == TEngine.GIVE && g.decl == me && idx != me && g.needOf(idx) > 0 && g.paused < 0) {
+            int cnt = Math.min(selGive.size(), g.needOf(idx));
+            ArrayList<Card> out = new ArrayList<Card>();
+            for (int q = 0; q < cnt; q++) out.add(selGive.get(q));
+            selGive.removeAll(out);
             invalidate();
-            listener.onGive(k, idx);
+            for (Card k : out) listener.onGive(k, idx);
             return;
         }
         listener.onAvatarTap(idx);
@@ -918,7 +1029,12 @@ public class TTable extends View {
             if (x >= cx && x <= right && y >= top && y <= hTop + hCh) {
                 Card k = g.hand.get(i);
                 if (g.phase == TEngine.GIVE && g.decl == me) {
-                    selGive = selGive != null && selGive.same(k) ? null : k;
+                    if (isSel(k)) {
+                        for (int q = selGive.size() - 1; q >= 0; q--) if (selGive.get(q).same(k)) selGive.remove(q);
+                    } else {
+                        selGive.add(k);
+                        while (selGive.size() > maxNeed()) selGive.remove(0);
+                    }
                     invalidate();
                 } else if (g.legal.get(i) && g.cur == me) {
                     listener.onPlay(k, false);

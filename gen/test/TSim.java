@@ -53,12 +53,6 @@ public class TSim {
         for (Card k : hand) if (k.c == ls) hasLed = true;
         if (hasLed) {
             if (c.c != ls) return false;
-            // найстарша карта ведучої масті на столі (козир іншої масті не рахується для обов'язку бити мастю)
-            int hi = -1;
-            for (Card k : trick) if (k.c == ls && rk(k.v) > hi) hi = rk(k.v);
-            boolean canBeat = false;
-            for (Card k : hand) if (k.c == ls && rk(k.v) > hi) canBeat = true;
-            if (canBeat && rk(c.v) <= hi) return false;
             return true;
         }
         if (trump >= 0) {
@@ -151,8 +145,9 @@ public class TSim {
                             }
                         } else bolt[i] = 0;
                     }
+                    int before = total[i];
                     total[i] += x;
-                    if (barrelOn && total[i] >= 880 && total[i] < 1000) {
+                    if (barrelOn && before < 880 && total[i] >= 880) {
                         total[i] = 880;
                         onB[i] = true;
                         brRnd[i] = 0;

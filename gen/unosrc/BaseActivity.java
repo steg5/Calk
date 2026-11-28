@@ -843,22 +843,10 @@ public abstract class BaseActivity extends Activity {
                             pick[0] = kk;
                             setBgMel(bg, kk);
                             if (bg == bgId) musicFor(musicIsGame());
+                            else snd.preview("music" + kk);
                             fill[0].run();
                         }
-                    }), lp(5.2f, 0.8f, 0.03f));
-                    boolean on = playing[0].equals("music" + k);
-                    row.addView(btn(on ? "■ Стоп" : "▶ Слухати", 0xFF37474F, new View.OnClickListener() {
-                        public void onClick(View v) {
-                            if (playing[0].equals("music" + kk)) {
-                                playing[0] = "";
-                                snd.stopPreview();
-                            } else {
-                                playing[0] = "music" + kk;
-                                snd.preview("music" + kk);
-                            }
-                            fill[0].run();
-                        }
-                    }), lp(2.6f, 0.8f, 0.03f));
+                    }), lp(7.8f, 0.8f, 0.03f));
                     list.addView(row);
                 }
             }

@@ -1210,9 +1210,8 @@ public class ThousandActivity extends BaseActivity {
         for (int i = 0; i < g.counts.length; i++) {
             if (g.counts[i] > p.counts[i]) inc += g.counts[i] - p.counts[i];
         }
-        if (g.trick.size() > p.trick.size()) sfx(Snd.THROW);
+        if (g.trick.size() > p.trick.size() || g.trickSeq != p.trickSeq) sfx(Snd.THROW);
         else if (inc > 0) sfx(Snd.DRAW);
-        else if (g.trickSeq != p.trickSeq) sfx(Snd.PASS);
     }
 
     private void applyState() {
@@ -1538,12 +1537,7 @@ public class ThousandActivity extends BaseActivity {
         } else {
             box.addView(tv("Очікуємо, поки хост почне наступну партію…", 0.32f, 0xFFB0BEC5, false), lp(WRAP, WRAP, 0.06f));
         }
-        nr.addView(btn("Вийти", 0xFFC62828, new View.OnClickListener() {
-            public void onClick(View v) {
-                leaveToMenu();
-            }
-        }), lp(3.2f, 1.0f, 0.1f));
-        box.addView(nr, new LinearLayout.LayoutParams(MATCH, WRAP));
+        if (isHost) box.addView(nr, new LinearLayout.LayoutParams(MATCH, WRAP));
         resultDlg = makeDialog(box, false);
         showSized(resultDlg, 13.5f);
     }
@@ -1608,12 +1602,7 @@ public class ThousandActivity extends BaseActivity {
         } else {
             box.addView(tv("Очікуємо, поки хост почне нову гру…", 0.32f, 0xFFB0BEC5, false), lp(WRAP, WRAP, 0.04f));
         }
-        nr.addView(btn("Вийти", 0xFFC62828, new View.OnClickListener() {
-            public void onClick(View v) {
-                leaveToMenu();
-            }
-        }), lp(3.2f, 1.0f, 0.1f));
-        box.addView(nr, new LinearLayout.LayoutParams(MATCH, WRAP));
+        if (isHost) box.addView(nr, new LinearLayout.LayoutParams(MATCH, WRAP));
         resultDlg = makeDialog(box, false);
         showSized(resultDlg, 13.5f);
     }

@@ -161,6 +161,7 @@ public class DuTable extends View {
 
     private void applyState(DState s, boolean noGhost) {
         DState old = g;
+        animate(old, s);
         if (!noGhost && old != null && s != null && s.gSeq != old.gSeq && !s.gAtk.isEmpty() && s.atk.isEmpty() && !s.over) {
             // спершу зникають карти зі столу, лише потім з'являються добрані
             gAtk.clear();
@@ -316,6 +317,97 @@ public class DuTable extends View {
     // розміри й позиції пар на столі
     private float pcw, pch;
 
+    // летючі карти: хід, добір, взяття, роздача
+    private static final class Fly {
+        Card card;
+        float x0, y0, x1, y1, w, h;
+        long t0;
+        int dur;
+    }
+    private final ArrayList<Fly> flies = new ArrayList<Fly>();
+    private final HashMap<String, Long> hid = new HashMap<String, Long>();
+
+    private void addFly(Card card, float x0, float y0, float x1, float y1, float w, float h, long delay, int dur) {
+        Fly f = new Fly();
+        f.card = card;
+        f.x0 = x0;
+        f.y0 = y0;
+        f.x1 = x1;
+        f.y1 = y1;
+        f.w = w;
+        f.h = h;
+        f.t0 = System.currentTimeMillis() + delay;
+        f.dur = dur;
+        flies.add(f);
+    }
+
+    private boolean hidden(Card k, long now) {
+        if (k == null) return false;
+        Long h = hid.get(k.enc());
+        return h != null && h > now;
+    }
+
+    private float[] seat(int i) {
+        if (i == me) return new float[]{(areaL + areaR) / 2f, hTop + hCh * 0.3f};
+        return new float[]{sx[i], sy[i]};
+    }
+
+    private void animate(DState old, DState s) {
+        if (s == null || s.counts == null || sx.length != s.counts.length || n != s.counts.length || s.over) return;
+        long nw = System.currentTimeMillis();
+        boolean fresh6 = s.atk.isEmpty();
+        for (int i = 0; i < n; i++) if (s.counts[i] != 6) fresh6 = false;
+        boolean oldOk = old != null && old.counts != null && old.counts.length == n;
+        if ((old == null && fresh6) || (oldOk && fresh6 && (old.over || old.deck < s.deck))) {
+            long dl = 0;
+            for (int k = 0; k < 6; k++) {
+                for (int i = 0; i < n; i++) {
+                    float[] st = seat(i);
+                    addFly(null, deckX, cyD, st[0], st[1], dpw, dph, dl, 260);
+                    dl += 30;
+                }
+            }
+            return;
+        }
+        if (!oldOk) return;
+        // карти на стіл
+        int pairs = s.atk.size();
+        if (pairs > 0) {
+            slotSize(pairs);
+            for (int k = 0; k < pairs; k++) {
+                float cxk = slotX(k, pairs), cyk = slotY(k, pairs);
+                float ax = pairAx(cxk), ay = cyk - pch / 2f;
+                Card a = s.atk.get(k);
+                boolean had = false;
+                for (Card q : old.atk) if (q.same(a)) had = true;
+                if (!had) {
+                    int who = k < s.own.length ? s.own[k] : s.att;
+                    if (who >= 0 && who < n) {
+                        float[] st = seat(who);
+                        addFly(a, st[0], st[1], ax + pcw / 2f, ay + pch / 2f, pcw, pch, 0, 300);
+                        hid.put(a.enc(), nw + 300);
+                    }
+                }
+                Card d = s.dfn.get(k);
+                boolean hadD = k < old.dfn.size() && old.dfn.get(k) != null;
+                if (d != null && !hadD && s.def >= 0 && s.def < n) {
+                    float[] st = seat(s.def);
+                    addFly(d, st[0], st[1], ax + pcw * 0.38f + pcw / 2f, ay + pch * 0.14f + pch / 2f, pcw, pch, 0, 300);
+                    hid.put(d.enc(), nw + 300);
+                }
+            }
+        }
+        // добір з колоди або взяття зі столу
+        for (int i = 0; i < n; i++) {
+            int d = s.counts[i] - old.counts[i];
+            if (d <= 0) continue;
+            float[] st = seat(i);
+            boolean fromDeck = s.deck < old.deck;
+            float x0 = fromDeck ? deckX : (playL + playR) / 2f, y0 = fromDeck ? cyD : tTop + u;
+            for (int k = 0; k < Math.min(d, 6); k++) addFly(null, x0, y0, st[0], st[1], dpw, dph, k * 90L, 320);
+        }
+    }
+
     private float slotX(int k, int pairs) {
         int cols = pairs <= 3 ? pairs : 3;
         float cell = (playR - playL) / 3f;
@@ -430,7 +522,7 @@ public class DuTable extends View {
             long gt = now - ghostStart;
             if (gt > GHOST_HOLD) {
                 int ga = (int) (255 * Math.max(0f, 1f - (gt - GHOST_HOLD) / (float) GHOST_FADE));
-                c.saveLayerAlpha(0, 0, W, H, ga, 31);
+                c.saveLayerAlpha(Math.max(0f, playL - u * 0.5f), Math.max(0f, tTop - u * 0.4f), Math.min(W, playR + u * 0.5f), Math.min(H, tTop + u * 5.8f), ga, 31);
                 ghostLayer = true;
             }
         }
@@ -440,7 +532,7 @@ public class DuTable extends View {
             for (int k = 0; k < pairs; k++) {
                 float cxk = slotX(k, pairs), cyk = slotY(k, pairs);
                 float ax = pairAx(cxk), ay = cyk - pch / 2f;
-                painter.draw(c, ta.get(k), ax, ay, pcw, pch, 0);
+                if (!hidden(ta.get(k), now)) painter.draw(c, ta.get(k), ax, ay, pcw, pch, 0);
                 {
                     int[] ow = ghost ? gOwn : g.own;
                     int who = k < ow.length ? ow[k] : g.att;
@@ -461,7 +553,7 @@ public class DuTable extends View {
                 }
                 Card d = td.get(k);
                 if (d != null) {
-                    painter.draw(c, d, ax + pcw * 0.38f, ay + pch * 0.14f, pcw, pch, 0);
+                    if (!hidden(d, now)) painter.draw(c, d, ax + pcw * 0.38f, ay + pch * 0.14f, pcw, pch, 0);
                 } else if (meDef) {
                     p.setStyle(Paint.Style.STROKE);
                     boolean sel = selTarget == k;
@@ -561,6 +653,22 @@ public class DuTable extends View {
         }
         for (int i = 0; i < n; i++) {
             if (i < emoUntil.length && emoUntil[i] > now && emoVal[i] != null) drawEmoji(c, i, sx[i], sy[i]);
+        }
+
+        for (int fi = flies.size() - 1; fi >= 0; fi--) {
+            Fly f = flies.get(fi);
+            long age = now - f.t0;
+            if (age >= f.dur) {
+                flies.remove(fi);
+                continue;
+            }
+            anim = true;
+            if (age < 0) continue;
+            float tt = age / (float) f.dur;
+            tt = 1f - (1f - tt) * (1f - tt);
+            float fx = f.x0 + (f.x1 - f.x0) * tt, fy = f.y0 + (f.y1 - f.y0) * tt;
+            if (f.card == null) painter.back(c, fx - f.w / 2f, fy - f.h / 2f, f.w, f.h);
+            else painter.draw(c, f.card, fx - f.w / 2f, fy - f.h / 2f, f.w, f.h, 0);
         }
 
         if (banner != null) {

@@ -183,7 +183,8 @@ public class TEngine {
 
     // ---------- торги ----------
     public int minBid() {
-        return bidder < 0 ? START_BID : bid + STEP;
+        // роздаючий має ставку 100 за замовчуванням, інші лише перебивають
+        return bidder < 0 ? START_BID + STEP : bid + STEP;
     }
 
     public boolean canBid(int p) {
@@ -301,11 +302,6 @@ public class TEngine {
         for (Card k : h) if (k.c == ls) hasLed = true;
         if (hasLed) {
             if (c.c != ls) return "Треба ходити в масть";
-            int hi = -1;
-            for (Card k : trick) if (k.c == ls && points(k) > hi) hi = points(k);
-            boolean canBeat = false;
-            for (Card k : h) if (k.c == ls && points(k) > hi) canBeat = true;
-            if (canBeat && points(c) <= hi) return "Треба бити старшою";
             return null;
         }
         if (trump >= 0) {
@@ -430,7 +426,7 @@ public class TEngine {
                     }
                 }
                 total[i] += x;
-                if (barrelOn && total[i] >= BARREL_AT && total[i] < WIN) {
+                if (barrelOn && old < BARREL_AT && total[i] >= BARREL_AT) {
                     total[i] = BARREL_AT;
                     onBarrel[i] = true;
                     barrelRnd[i] = 0;

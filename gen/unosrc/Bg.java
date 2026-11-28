@@ -10,7 +10,7 @@ import android.graphics.Shader;
 
 // Фони ігрового столу, намальовані кодом
 public class Bg {
-    public static final int[] BTN = {0xFF0F3D26, 0xFF37474F, 0xFF8E3B2C, 0xFF1565C0, 0xFF5E35B1, 0xFF8E2D5A, 0xFF5D4037};
+    public static final int[] BTN = {0xFF1E88A8, 0xFF4A6FA5, 0xFF00897B, 0xFF1565C0, 0xFFD2685F, 0xFF1E9C8F, 0xFFB86B2E};
     public static final String[] NAMES = {"Сукно", "Ніч", "Захід", "Океан", "Ромби", "Горошок", "Дерево"};
     private static Bitmap cache;
     private static int cacheId = -1, cacheW, cacheH;

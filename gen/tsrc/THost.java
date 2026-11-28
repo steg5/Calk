@@ -717,6 +717,18 @@ public class THost {
             botTick();
             return;
         }
+        // один пристрій = один гравець: старий запис (дубль або мертве з'єднання) замінюється
+        if (cid.length() > 0) {
+            for (int k = ps.size() - 1; k >= 0; k--) {
+                P q = ps.get(k);
+                if (q != me && cid.equals(q.cid)) {
+                    Link ol = q.link;
+                    q.link = null;
+                    ps.remove(k);
+                    if (ol != null && ol != l) ol.close();
+                }
+            }
+        }
         if (ps.size() >= MAXP) {
             l.send("FULL");
             l.close();
@@ -855,14 +867,15 @@ public class THost {
         }
         sb.append('|').append(encB(e.passed)).append('|').append(encB(e.onBarrel)).append('|').append(encI(e.barrelRnd))
             .append('|').append(encI(e.boltCnt)).append('|').append(encC(e.trick)).append('|').append(encL(e.trickBy));
-        boolean showT = showTalon && (e.phase == TEngine.GIVE || e.phase == TEngine.FINAL);
+        boolean showT = (showTalon || i == e.decl) && (e.phase == TEngine.GIVE || e.phase == TEngine.FINAL);
         sb.append('|').append(showT ? encC(e.talon) : "").append('|').append(encI(e.giveNeed))
             .append('|').append(encC(e.lastTrick)).append('|').append(encL(e.lastTrickBy))
             .append('|').append(e.trickSeq).append('|').append(e.lastWinner)
             .append('|').append(encI(e.tricksWon)).append('|').append(encI(e.marPts)).append('|').append(encI(e.marOwner))
             .append('|').append(e.roundNo).append('|').append(e.phase == TEngine.BID ? e.talon.size() : 0)
             .append('|').append(showTalon ? 1 : 0).append('|').append(e.marAfter ? 1 : 0)
-            .append('|').append(e.barrelOn ? 1 : 0).append('|').append(e.boltsOn ? 1 : 0);
+            .append('|').append(e.barrelOn ? 1 : 0).append('|').append(e.boltsOn ? 1 : 0)
+            .append('|').append(encI(e.cardPts));
         return sb.toString();
     }
 

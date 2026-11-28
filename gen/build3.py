@@ -180,7 +180,7 @@ heredoc("app/src/main/AndroidManifest.xml", """<?xml version="1.0" encoding="utf
 </manifest>
 """)
 
-hub_uno = ["Cfg", "Card", "Theme", "CardPainter", "Bg", "Avatars", "Snd", "IconView", "BaseActivity"]
+hub_uno = ["Cfg", "Card", "Theme", "CardPainter", "CardCache", "Bg", "Avatars", "Snd", "IconView", "BaseActivity"]
 uno_only = ["Engine", "GState", "Link", "Relay", "Discovery", "Client", "Host", "VoiceHelper", "TableView", "MainActivity"]
 sea_order = ["Scheme", "Link", "Client", "Relay", "Discovery", "Net", "Match", "Board", "Bot", "Painter", "PlaceView", "BattleView", "SeaActivity"]
 

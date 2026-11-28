@@ -486,7 +486,15 @@ public class DuCards {
     };
 
     // dim: 0 звичайна, 1 неактивна
-    public void draw(Canvas c, Card k, float x, float y, float w, float h, int dim) {
+    public void draw(Canvas c, final Card k, float x, float y, float w, float h, final int dim) {
+        com.example.gryntsivgames.uno.CardCache.draw(c, "D" + th.title + th.style + ds + "|" + k.enc() + "|" + dim, x, y, w, h, new com.example.gryntsivgames.uno.CardCache.Painter() {
+            public void paint(Canvas cc, float xx, float yy, float ww, float hh) {
+                drawRaw(cc, k, xx, yy, ww, hh, dim);
+            }
+        });
+    }
+
+    private void drawRaw(Canvas c, Card k, float x, float y, float w, float h, int dim) {
         float rad = w * 0.10f;
         int face = th.style == 3 ? 0xFF14141C : (th.style == 2 ? 0xFFFFF3D6 : (th.style == 4 ? 0xFFFAF3E6 : 0xFFFAFAFA));
         int edge = th.style == 3 ? 0xFF00E5FF : (ds == 2 ? 0xFF8D6A12 : 0xFF222222);

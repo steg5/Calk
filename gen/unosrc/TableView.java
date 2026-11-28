@@ -14,6 +14,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class TableView extends View {
@@ -40,6 +41,69 @@ public class TableView extends View {
     private int bgId;
     private static final int TXT = 0xFFFFFFFF;
     private final HashMap<String, Long> fresh = new HashMap<String, Long>();
+    // летючі карти: хід, добір, роздача
+    private static final class Fly {
+        Card card;
+        float x0, y0, x1, y1;
+        long t0;
+        int dur;
+    }
+    private final ArrayList<Fly> flies = new ArrayList<Fly>();
+    private Card prevTop;
+    private long maskUntil;
+
+    private void addFly(Card card, float x0, float y0, float x1, float y1, long delay, int dur) {
+        Fly f = new Fly();
+        f.card = card;
+        f.x0 = x0;
+        f.y0 = y0;
+        f.x1 = x1;
+        f.y1 = y1;
+        f.t0 = System.currentTimeMillis() + delay;
+        f.dur = dur;
+        flies.add(f);
+    }
+
+    private float[] seat(int i) {
+        if (i == me) return new float[]{(areaL + areaR) / 2f, hTop + hCh * 0.3f};
+        return new float[]{sx[i], sy[i]};
+    }
+
+    private void animate(GState old, GState s) {
+        if (s == null || s.counts == null || sx.length != s.counts.length || n != s.counts.length) return;
+        int sn = 0, so = 0;
+        boolean fresh7 = true;
+        for (int i = 0; i < n; i++) {
+            sn += s.counts[i];
+            if (s.counts[i] != 7) fresh7 = false;
+        }
+        if (old != null && old.counts != null && old.counts.length == n) for (int i = 0; i < n; i++) so += old.counts[i];
+        boolean deal = !s.over && ((old == null && fresh7) || (old != null && old.counts != null && old.counts.length == n && sn >= so + 3 * n));
+        if (deal) {
+            int per = 7;
+            long dl = 0;
+            for (int k = 0; k < per; k++) {
+                for (int i = 0; i < n; i++) {
+                    float[] st = seat(i);
+                    addFly(null, deckX, cyP, st[0], st[1], dl, 260);
+                    dl += 32;
+                }
+            }
+            return;
+        }
+        if (old == null || old.counts == null || old.counts.length != n || s.over) return;
+        for (int i = 0; i < n; i++) {
+            int d = s.counts[i] - old.counts[i];
+            float[] st = seat(i);
+            if (d > 0) {
+                for (int k = 0; k < Math.min(d, 4); k++) addFly(null, deckX, cyP, st[0], st[1], k * 110L, 320);
+            } else if (d < 0 && s.top != null) {
+                addFly(s.top, st[0], st[1], discX, cyP, 0, 300);
+                prevTop = old.top;
+                maskUntil = System.currentTimeMillis() + 300;
+            }
+        }
+    }
     private final HashMap<Integer, Long> shake = new HashMap<Integer, Long>();
     private String crossEnc;
     private long crossUntil;
@@ -135,6 +199,7 @@ public class TableView extends View {
 
     public void setState(GState s) {
         GState old = g;
+        animate(old, s);
         if (old != null && !old.over && s != null && !s.over && s.hand.size() > old.hand.size()) {
             HashMap<String, Integer> cnt = new HashMap<String, Integer>();
             for (Card k : old.hand) {
@@ -325,7 +390,7 @@ public class TableView extends View {
         tp.setTextAlign(Paint.Align.CENTER);
         tp.setColor(TXT);
         c.drawText(dk, deckX + pw / 2f - u * 0.1f - dkw / 2f, cyP + ph / 2f - u * 0.1f - u * 0.13f, tp);
-        painter.draw(c, g.top, discX - pw / 2f, cyP - ph / 2f, pw, ph, false);
+        painter.draw(c, (now < maskUntil && prevTop != null) ? prevTop : g.top, discX - pw / 2f, cyP - ph / 2f, pw, ph, false);
         if (g.lastP >= 0 && g.lastP < names.length) {
             tp.setStyle(Paint.Style.FILL);
             tp.setTextAlign(Paint.Align.CENTER);
@@ -453,6 +518,22 @@ public class TableView extends View {
         }
         for (int i = 0; i < n; i++) {
             if (i < emoUntil.length && emoUntil[i] > now && emoVal[i] != null) drawEmoji(c, i, sx[i], sy[i]);
+        }
+
+        for (int fi = flies.size() - 1; fi >= 0; fi--) {
+            Fly f = flies.get(fi);
+            long age = now - f.t0;
+            if (age >= f.dur) {
+                flies.remove(fi);
+                continue;
+            }
+            anim = true;
+            if (age < 0) continue;
+            float tt = age / (float) f.dur;
+            tt = 1f - (1f - tt) * (1f - tt);
+            float fx = f.x0 + (f.x1 - f.x0) * tt, fy = f.y0 + (f.y1 - f.y0) * tt;
+            if (f.card == null) painter.back(c, fx - pw / 2f, fy - ph / 2f, pw, ph);
+            else painter.draw(c, f.card, fx - pw / 2f, fy - ph / 2f, pw, ph, false);
         }
 
         if (banner != null) {

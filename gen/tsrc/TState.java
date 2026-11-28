@@ -26,6 +26,7 @@ public class TState {
     public ArrayList<Card> lastTrick = new ArrayList<Card>();
     public int[] lastTrickBy = new int[0];
     public int trickSeq, lastWinner = -1;
+    public int[] taken = new int[0];
     public int[] tricksWon = new int[0], marPts = new int[0], marOwner = new int[0];
     public int roundNo, talonSize;
     public boolean showTalon, marAfter, barrelOn, boltsOn;
@@ -138,6 +139,7 @@ public class TState {
             g.marAfter = f[45].equals("1");
             g.barrelOn = f[46].equals("1");
             g.boltsOn = f[47].equals("1");
+            g.taken = f.length > 48 ? ints(f[48]) : new int[0];
             return g;
         } catch (Exception e) {
             return null;
@@ -175,6 +177,10 @@ public class TState {
 
     public int totalOf(int i) {
         return i >= 0 && i < total.length ? total[i] : 0;
+    }
+
+    public int takenOf(int i) {
+        return i >= 0 && i < taken.length ? taken[i] : 0;
     }
 
     public int countOf(int i) {
