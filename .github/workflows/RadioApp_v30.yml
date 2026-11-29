@@ -1,0 +1,2820 @@
+name: RadioApp
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/RadioApp.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Write project
+        run: |
+          mkdir -p app/src/main/java/com/example/radioapp
+          echo 'MIIKZgIBAzCCChAGCSqGSIb3DQEHAaCCCgEEggn9MIIJ+TCCBcAGCSqGSIb3DQEHAaCCBbEEggWtMIIFqTCCBaUGCyqGSIb3DQEMCgECoIIFQDCCBTwwZgYJKoZIhvcNAQUNMFkwOAYJKoZIhvcNAQUMMCsEFHortPWBfVWaex1L5g1E6ofhS1iSAgInEAIBIDAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQf/k/Ra2JimGlMC7qgu/OsQSCBNC0OtdN+q/is+dm3LkgFtF8qNkaWb3cJZo+zLcemF6tUEj3bUSLPkzG5/THE16Q0DT3NihYqdAocKng/MTWqOBQm9ExCP2jChHxJ2BQY6fvFAm34T/pH3e/IEIDfdUUIGxAdfbODMvT+rg8nSSBfXHbUyRh/1/mJwb6a1iQK9Rjrt/BbqXyFK08ae1+achwl4iyl4RkG8+mCxiwzpeLtt+O52IFYOnOUa90aFUd3iuNL+i86uxKfryx3SPwUhPA4ey6VHvDjFquwjSxkKwWKM+1sc9oHc8A8DzC25FQdzexsuH/L9yvMyYh9zSYD/rDeKYFHSQ/qukm5rHFWNDpO5TQ1jXT0hQI7S32+OPDmIgbJO1wimI7r3OqJE2t1rrc2gLJPwSQ3t6MZVJYQpycarDcI90qTTNIt2CEghqr63uOYu+0TbZAw6dZHGla/fkCy9qzzEckEqgicahsbSrlNNC5joDigq86DFhUiEAZdIeN8zvXWatXc1P07KHp2Ol9Tt887qQpNsFpajrS8j+bbkAMIXb3vJgufKWmlBApgRQmemYtVbegsh418zEjBcp261BruxiheYwxy3O7ogiLxoy0ju1YYFfPoi4wU6tbO5eqc5ftGLNiOt8oDaxzTtHqvOlaJ+M2UwcwSj/PNOnkI+6QE3BNOIMqVxu9/CgquG/P34iWXVnpHkRuyPZ7VEYqokRW+QoDNhflQ3p1j2qBqYYnm7ROO6wkTuauEhY+vKNlWuuZn/JU8E5oiAXYomboP9CpLbBr9IpjcmfH36KewUOiq4dOMAJLt6FV5p3e5u8bUae78n/cog8S53Bx3cR/cNd2VOOkQEeZ4FaLLk/mLBG8tsl8VGNYPRr55WMWtf3E5+g43yJrRzA6MB5kqgW3p0HCU/PUsTl/WIwX2j9+3tNbA+hViONd0TjCbDeT7HU+I9GpRt6+ZAQ6ovfygEZ/pb2GK/zUFIcJmBGJ2Uk8i38ALKOhXgU+3bODtJIbJbgf27n3yU9pADvYzP5y4rbbZ0HeWOnIet5Rau7UKOu/fX3aBJ0eAHwLFk+P1sQN5Bg9bOA+ODClH7zmi/pHVby8ymCjEd/N8Y3mvSUgn5SSBZ1eDHNFHWgeuZ4ogO9VPX2nGFHhGMZMh8vKhpLCZo/zq2cnoXanIsdarU89wP1vdqxmM4wUtOayI45XpH7+WSS7oe0GPvVaUD7z059/9rv/jSB3ET/9oJpwOGUqpu/nlL7UXhMrSuwsmx0e0sQ9Emjkb/5iPlpDwAodBpqmPhF/3mu2c2rEir36WoGooGiQDXCCDWKYpTkQFgth6JCtzVRsFAt1EN2PCBKqmVxC5RKPz8V1LS68MkNmCCqQc5+u5J0BJMEUw5uFXbXGE8gdQsxv+Z0iF/MjwvsvDhVckwEtBTJ6UTVgzIPVJVNyOn42HAW782h7XUsar2NILmoVGpeupDWQNvLw/irTtNQLsWx8yqiELJmDG78ydgXGlVHMUdAsdsX40SW8e1exARUhJQ9mhxukYg0JXPJLKD3u0Lj+FCnJmkpNU4Kvo5Lw3D2ca6spin3YJSajkCrVIqK7c/Qbw6MAWsWyA+cHQ3AiFMD9GNsK26AVjD8Z5anuxJZNTV+/8n+s8OE8WA8dlPSQrZZyKjFSMC0GCSqGSIb3DQEJFDEgHh4AYQBuAGQAcgBvAGkAZABkAGUAYgB1AGcAawBlAHkwIQYJKoZIhvcNAQkVMRQEElRpbWUgMTc5NDI1NjI2ODIzOTCCBDEGCSqGSIb3DQEHBqCCBCIwggQeAgEAMIIEFwYJKoZIhvcNAQcBMGYGCSqGSIb3DQEFDTBZMDgGCSqGSIb3DQEFDDArBBSkMh+RQSD1gXlRH7hqwMhuuixgGwICJxACASAwDAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEOe2m8Vp1YzrhsyXKUVruWSAggOgPOG9e7jJXbVV3wWIiYb9pPt+e4MbkROTUOoWMJaBLNFOrDJKWwFAUeUwV6ceia7RFhJfI1varooc9e+MZQ1DaIW3zMz6L6xndkOs3dm5RkocnTemHLB5PlGgMyL6GYfq/8i+08uyyi33ALFZnib0VUDQxrsf6eXw5fNRljW3JiPF3X6gCrSuYQIHapuWISjP6t8Tqg67l5aS+KPUwaESXO/KHK3RoFNu7A8wXX1BYkbLwQ0NfFr/5OEe9YvxdCYzL/VH5/yN+Qu+RHFR5WTfjCvlffwi+qpUclpbqyY4yRK0cmA8jq1h2rsbg2S1uwXLOG1mJ5LwlIWR5waYlgR2NQq8aZKd6iBMZDyCF6c4xq0G05QuV1t/eeg81Xu5WEHvEcoC2rg+V2BYzlFgtouYiY/emS/UmzgEv5V1+cbAagVxyF2W//aZ1UIAYRxNs2+0OKCnKS8rdbXKTEPAF35QoCSkIQdIECyIbrkFrQ9N4xZdLT9LUXS656wt4cXtle9n8/BOwJkuglZXDEjV3g3nVlJu1cp0RGRV+WsFGdnp8mheFfAt5I5zJ8dRqJpM8OLklOqoRDw5IiaCiqbsruWIslRKVWl29CEN/g/APWfRCALQ77aXDkZSOzwyTmC/rDNSrzhQzemPUudorx9b3UhWZ5ryZn9Ss6wvSpef1hku7lhrw0XT681AjQnFvsigvvW/pfCz1Odqnp8V8dD8i/J8q3rRSK+4tWmgz5Gx0ePcCWH22YPJq5lkRSvn5HKIY0vKpg8Jy9sgS+dz+9TEG0rso7I5KNHNaHMpWL34iwFGWxWmMYK3m0wcylJZT49t+SEBgksIhKSODrPZrkLaLmez/RgxzP9ceVEhWLTHTdxI6V+sMXcuHbv03x7q3UO3LZGttER4T0gM5FhTA56vvUf91ZoXCAV53SfmZ7hawyetDLpK1cs7B03KIvSDaUTZPPYGn024FRUboERUoVypgJN15xIlFr1nlb4KxH9DxbnnYPq5taOsmx3z7/gioAXyud5D8ds6xp45cgO4jLQMk/gsy2+ezAv8Bm3x3DP57xzdeMOhz/gFS4dRiOrsvhp02t+6n4Ywih6qP3Upl3i/fPaw7x8ydU0TGT0Z/SndDJDUcBD83INWZokw/wvgCaMJflCCcXRJd9CV+S2KT8/2yZi6wboKr1lK/cKWop4g/NgLF7GEq8vFEBZ7gDy6T7sunXRVrkcidZBRDdN9WENv6B4LzTBNMDEwDQYJYIZIAWUDBAIBBQAEINA2mnzU5otmXclCcRjG0Xozpky3oRBQxkim1558kze0BBSJ2U2vCPuYngAculEwazCC69h/pAICJxA=' | base64 -d > debug.keystore
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = 'RadioApp'
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=false
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.example.radioapp'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.example.radioapp"
+                  minSdk 23
+                  targetSdk 26
+                  versionCode 30
+                  versionName "3.9"
+              }
+              signingConfigs {
+                  debug {
+                      storeFile file("${rootDir}/debug.keystore")
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_1_8
+                  targetCompatibility JavaVersion.VERSION_1_8
+              }
+              lint {
+                  abortOnError false
+                  checkReleaseBuilds false
+              }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+              <application
+                  android:label="Радіо"
+                  android:icon="@drawable/ic_launcher"
+                  android:allowBackup="false"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTask">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+
+          cat > app/src/main/java/com/example/radioapp/MainActivity.java <<'EOF'
+          package com.example.radioapp;
+
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.SharedPreferences;
+          import android.app.Dialog;
+          import android.content.Context;
+          import android.graphics.Bitmap;
+          import android.graphics.Color;
+          import android.view.ViewGroup;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.Path;
+          import android.graphics.RectF;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.FrameLayout;
+          import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          public class MainActivity extends Activity {
+              static final String[] THN = {"Синя ніч", "Графіт", "Смарагд", "Бурштин", "Пурпур", "Червона яскрава", "Океан", "Ліс", "Світла", "Чорна", "Червона тьмяна", "Чорна + червоний", "Свій колір (повзунки)"};
+              // bg1, bg2, акцент, плитка, кнопка, текст, дим. текст
+              static final int[][] TH = {
+                      {0xFF12335C, 0xFF0A1424, 0xFF4FC3F7, 0xB3101A28, 0xFF2A3A52, 0xFFF1F5F9, 0xFFA9B8CC},
+                      {0xFF2B2F36, 0xFF111316, 0xFFB0BEC5, 0xB3181A1E, 0xFF343942, 0xFFF1F5F9, 0xFFA9B0B8},
+                      {0xFF0F3D33, 0xFF071A16, 0xFF4DD6A8, 0xB30D211C, 0xFF1F4A3F, 0xFFF1F5F9, 0xFF9CBFB4},
+                      {0xFF4A3010, 0xFF1A1006, 0xFFFFB74D, 0xB3231708, 0xFF4F3A1B, 0xFFF8F1E7, 0xFFC4B29A},
+                      {0xFF3A1F5C, 0xFF150B26, 0xFFCE93D8, 0xB31F1030, 0xFF40295E, 0xFFF4EEF8, 0xFFB7A6C9},
+                      {0xFF3A0508, 0xFF120203, 0xFFFF1E1E, 0xB3200709, 0xFF5A0F12, 0xFFFFECEC, 0xFFFF9A9A},
+                      {0xFF0B4F6C, 0xFF05202B, 0xFF4DD0E1, 0xB30A2A38, 0xFF16627F, 0xFFEFF9FC, 0xFF9CC4D0},
+                      {0xFF2E4A1E, 0xFF111C0B, 0xFFAED581, 0xB3172410, 0xFF3A5A2A, 0xFFF3F8EE, 0xFFB0C4A0},
+                      {0xFFDCE6F2, 0xFFB8C7DB, 0xFF1565C0, 0xCCFFFFFF, 0xFFC9D6E6, 0xFF1B2733, 0xFF4F6075},
+                      {0xFF000000, 0xFF000000, 0xFFFFFFFF, 0xCC121212, 0xFF262626, 0xFFF1F1F1, 0xFF9A9A9A},
+                      {0xFF2A0C0E, 0xFF0D0405, 0xFFB5322F, 0xB3170708, 0xFF3A1416, 0xFFE2BDBA, 0xFF9A6663},
+                      {0xFF000000, 0xFF000000, 0xFFFF1A1A, 0xCC140404, 0xFF2A0A0A, 0xFFFFE0E0, 0xFFAA6B6B},
+                      {0xFF000000, 0xFF000000, 0xFFF2200F, 0xCC140403, 0xFF3A0805, 0xFFF2200F, 0xFFC4180B}};
+              int BG1, BG2, ACC, CARD, BTN, TXT, DIM;
+              static final int FMIN = 8750, FMAX = 10800;
+
+              final Handler ui = new Handler(Looper.getMainLooper());
+              Store store;
+              Tuner tuner;
+              SharedPreferences uisp;
+              boolean land;
+              int cur = 0;
+              int shownLogoFreq = -1;
+              boolean dragging;
+              volatile boolean scanning, scanStop;
+              boolean seekWait, seenSeek;
+              long seekT;
+
+              View[] tabs = new View[3];
+              Glyph[] tabBtns = new Glyph[4];
+              TextView tvFreq, tvName, tvSub, tvScan;
+              ImageView ivLogo;
+              FreqSlider seek;
+              Glyph btnScan;
+              TextView tvStar;
+              LinearLayout backBar;
+              int curTab;
+              boolean wasPaused;
+              LinearLayout favList, allList;
+
+              int dp(int v) {
+                  return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+              }
+
+              GradientDrawable rect(int color, int radiusDp) {
+                  GradientDrawable g = new GradientDrawable();
+                  g.setColor(color);
+                  g.setCornerRadius(dp(radiusDp));
+                  return g;
+              }
+
+              static final String[] BSN = {"Звичайний", "Градієнт вертикальний", "Градієнт до акценту", "Градієнт горизонтальний", "Світіння", "Скло", "Лише контур"};
+
+              int mixC(int a, int b, float t) {
+                  int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+                  int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+                  int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+                  return (r << 16) | (g << 8) | bl;
+              }
+
+              int withA(int rgb, int al) {
+                  return (al << 24) | (rgb & 0xFFFFFF);
+              }
+
+              GradientDrawable styled(int base, int radiusDp, float radialPx) {
+                  int st = uisp.getInt("bstyle", 0);
+                  int ca = base >>> 24, cr = base & 0xFFFFFF;
+                  GradientDrawable g = new GradientDrawable();
+                  g.setCornerRadius(dp(radiusDp));
+                  switch (st) {
+                      case 1:
+                          g.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+                          g.setColors(new int[]{withA(mixC(cr, 0xFFFFFF, 0.14f), ca), withA(mixC(cr, 0x000000, 0.30f), ca)});
+                          break;
+                      case 2:
+                          g.setOrientation(GradientDrawable.Orientation.TL_BR);
+                          g.setColors(new int[]{withA(mixC(cr, ACC, 0.45f), ca), withA(mixC(cr, 0x000000, 0.2f), ca)});
+                          break;
+                      case 3:
+                          g.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
+                          g.setColors(new int[]{withA(mixC(cr, ACC, 0.38f), ca), withA(cr, ca)});
+                          break;
+                      case 4:
+                          g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+                          g.setGradientRadius(radialPx);
+                          g.setColors(new int[]{withA(mixC(cr, ACC, 0.5f), ca), withA(cr, ca)});
+                          break;
+                      case 5:
+                          g.setColor(withA(TXT, Math.round(ca * 0.3f)));
+                          break;
+                      case 6:
+                          g.setColor(withA(cr, Math.round(ca * 0.2f)));
+                          g.setStroke(dp(2), withA(ACC, 0xDD));
+                          break;
+                      default:
+                          g.setColor(base);
+                  }
+                  return g;
+              }
+
+              android.graphics.drawable.Drawable card(int radiusDp) {
+                  GradientDrawable core;
+                  if (uisp.getInt("met1", -1) >= 0) {
+                      int mc = hsvc(new float[]{uisp.getFloat("bH", 4), uisp.getFloat("bS", 0.9f), uisp.getFloat("bV", 0.25f)});
+                      core = metalBg(radiusDp, mc & 0xFFFFFF, CARD >>> 24);
+                  } else {
+                      core = styled(CARD, radiusDp, dp(300));
+                      if (uisp.getInt("bstyle", 0) != 6) core.setStroke(dp(1), (ACC & 0xFFFFFF) | 0x44000000);
+                  }
+                  return outlineWrap(glowWrap(core, radiusDp, ACC, uisp.getInt("bglow", 0)), radiusDp);
+              }
+
+              TextView tv(String s, int sp, int color, boolean bold) {
+                  TextView t = new TextView(this);
+                  t.setText(s);
+                  t.setTextSize(sp);
+                  t.setTextColor(color);
+                  if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+                  if (glowR > 0) t.setShadowLayer(glowR, 0, 0, color);
+                  return t;
+              }
+
+              float glowR = 0;
+
+              // ---------- власні кнопки з намальованими значками ----------
+              class Glyph extends View {
+                  int kind;
+                  String label;
+                  float sp;
+                  boolean sel;
+                  final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  Glyph(int kind, String label, float sp) {
+                      super(MainActivity.this);
+                      this.kind = kind;
+                      this.label = label;
+                      this.sp = sp;
+                      setClickable(true);
+                      if (glowR > 0) setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                  }
+
+                  void set(int kind, String label, boolean sel) {
+                      this.kind = kind;
+                      this.label = label;
+                      this.sel = sel;
+                      invalidate();
+                  }
+
+                  @Override
+                  protected void drawableStateChanged() {
+                      super.drawableStateChanged();
+                      invalidate();
+                  }
+
+                  @Override
+                  protected void onDraw(Canvas cv) {
+                      float w = getWidth(), h = getHeight(), st = dp(1) * 1.5f;
+                      RectF r = new RectF(st, st, w - st, h - st);
+                      p.setStyle(Paint.Style.FILL);
+                      int base = (BTN & 0xFFFFFF) | 0x99000000;
+                      android.graphics.drawable.Drawable sg = blockBg(base, 16, Math.max(w, h) * 0.8f);
+                      sg.setBounds(Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom));
+                      sg.draw(cv);
+                      if (isPressed() || sel) {
+                          p.setColor(isPressed() ? (ACC & 0xFFFFFF) | 0x66000000 : (ACC & 0xFFFFFF) | 0x44000000);
+                          cv.drawRoundRect(r, dp(16), dp(16), p);
+                      }
+                      p.setStyle(Paint.Style.STROKE);
+                      p.setStrokeWidth(st);
+                      p.setColor((ACC & 0xFFFFFF) | (sel ? 0xDD000000 : 0x77000000));
+                      cv.drawRoundRect(r, dp(16), dp(16), p);
+                      p.setStyle(Paint.Style.FILL);
+                      if (glowR > 0) p.setShadowLayer(glowR, 0, 0, TXT);
+                      else p.clearShadowLayer();
+                      float ts = sp * getResources().getDisplayMetrics().scaledDensity;
+                      p.setTextSize(ts);
+                      p.setTypeface(Typeface.DEFAULT_BOLD);
+                      p.setColor(TXT);
+                      float tw = p.measureText(label);
+                      float is = kind >= 0 ? ts * 1.25f : 0, gap = kind >= 0 ? ts * 0.5f : 0;
+                      float x0 = (w - (is + gap + tw)) / 2f;
+                      if (kind >= 0) drawIcon(cv, kind, x0 + is / 2f, h / 2f, is);
+                      p.setStyle(Paint.Style.FILL);
+                      p.setColor(TXT);
+                      p.setTextAlign(Paint.Align.LEFT);
+                      cv.drawText(label, x0 + is + gap, h / 2f + ts * 0.35f, p);
+                  }
+
+                  void drawIcon(Canvas cv, int k, float cx, float cy, float s) {
+                      p.setColor(ACC);
+                      p.setStyle(Paint.Style.FILL);
+                      float q = s / 2f;
+                      Path a = new Path();
+                      switch (k) {
+                          case 0: // ⏮
+                              cv.drawRect(cx - q, cy - q * 0.8f, cx - q * 0.65f, cy + q * 0.8f, p);
+                              a.moveTo(cx + q, cy - q * 0.85f);
+                              a.lineTo(cx - q * 0.5f, cy);
+                              a.lineTo(cx + q, cy + q * 0.85f);
+                              a.close();
+                              cv.drawPath(a, p);
+                              break;
+                          case 1: // ⏭
+                              cv.drawRect(cx + q * 0.65f, cy - q * 0.8f, cx + q, cy + q * 0.8f, p);
+                              a.moveTo(cx - q, cy - q * 0.85f);
+                              a.lineTo(cx + q * 0.5f, cy);
+                              a.lineTo(cx - q, cy + q * 0.85f);
+                              a.close();
+                              cv.drawPath(a, p);
+                              break;
+                          case 2: // ◀
+                              a.moveTo(cx + q * 0.7f, cy - q * 0.85f);
+                              a.lineTo(cx - q * 0.8f, cy);
+                              a.lineTo(cx + q * 0.7f, cy + q * 0.85f);
+                              a.close();
+                              cv.drawPath(a, p);
+                              break;
+                          case 3: // ▶
+                              a.moveTo(cx - q * 0.7f, cy - q * 0.85f);
+                              a.lineTo(cx + q * 0.8f, cy);
+                              a.lineTo(cx - q * 0.7f, cy + q * 0.85f);
+                              a.close();
+                              cv.drawPath(a, p);
+                              break;
+                          case 4: // зірка (порожня) / 5 - заповнена
+                          case 5:
+                              for (int i = 0; i < 10; i++) {
+                                  double ang = -Math.PI / 2 + i * Math.PI / 5;
+                                  float rr = i % 2 == 0 ? q : q * 0.45f;
+                                  float xx = cx + (float) Math.cos(ang) * rr, yy = cy + (float) Math.sin(ang) * rr;
+                                  if (i == 0) a.moveTo(xx, yy);
+                                  else a.lineTo(xx, yy);
+                              }
+                              a.close();
+                              if (k == 4) {
+                                  p.setStyle(Paint.Style.STROKE);
+                                  p.setStrokeWidth(s * 0.1f);
+                                  p.setStrokeJoin(Paint.Join.ROUND);
+                              }
+                              cv.drawPath(a, p);
+                              break;
+                          case 6: // пошук
+                              p.setStyle(Paint.Style.STROKE);
+                              p.setStrokeWidth(s * 0.13f);
+                              p.setStrokeCap(Paint.Cap.ROUND);
+                              cv.drawCircle(cx - q * 0.15f, cy - q * 0.15f, q * 0.6f, p);
+                              cv.drawLine(cx + q * 0.3f, cy + q * 0.3f, cx + q * 0.9f, cy + q * 0.9f, p);
+                              break;
+                          case 8: // пауза
+                              cv.drawRoundRect(new RectF(cx - q * 0.7f, cy - q * 0.8f, cx - q * 0.15f, cy + q * 0.8f), q * 0.1f, q * 0.1f, p);
+                              cv.drawRoundRect(new RectF(cx + q * 0.15f, cy - q * 0.8f, cx + q * 0.7f, cy + q * 0.8f), q * 0.1f, q * 0.1f, p);
+                              break;
+                          case 7: // стоп
+                              cv.drawRoundRect(new RectF(cx - q * 0.7f, cy - q * 0.7f, cx + q * 0.7f, cy + q * 0.7f), q * 0.15f, q * 0.15f, p);
+                              break;
+                      }
+                  }
+              }
+
+              // ---------- повзунок частоти ----------
+              class FreqSlider extends View {
+                  int f = FMIN;
+                  int liveV = -1;
+                  long liveT = 0;
+                  final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  FreqSlider() {
+                      super(MainActivity.this);
+                  }
+
+                  void setF(int v) {
+                      f = Math.max(FMIN, Math.min(FMAX, v));
+                      invalidate();
+                  }
+
+                  float padX() {
+                      return dp(34);
+                  }
+
+                  @Override
+                  protected void onDraw(Canvas cv) {
+                      float w = getWidth(), h = getHeight(), x0 = padX(), x1 = w - padX(), cy = h / 2f;
+                      float fr = (f - FMIN) / (float) (FMAX - FMIN), tx = x0 + (x1 - x0) * fr;
+                      float th = dp(12);
+                      p.setStyle(Paint.Style.FILL);
+                      p.setColor((BTN & 0xFFFFFF) | 0x99000000);
+                      cv.drawRoundRect(new RectF(x0, cy - th / 2, x1, cy + th / 2), th / 2, th / 2, p);
+                      p.setColor((ACC & 0xFFFFFF) | 0xCC000000);
+                      cv.drawRoundRect(new RectF(x0, cy - th / 2, Math.max(x0 + th, tx), cy + th / 2), th / 2, th / 2, p);
+                      p.setColor((TXT & 0xFFFFFF) | 0x55000000);
+                      p.setStrokeWidth(dp(1));
+                      for (int m = 88; m <= 108; m++) {
+                          float x = x0 + (x1 - x0) * ((m * 100 - FMIN) / (float) (FMAX - FMIN));
+                          cv.drawLine(x, cy + th / 2 + dp(5), x, cy + th / 2 + dp(m % 5 == 0 ? 14 : 9), p);
+                      }
+                      float r = dp(21);
+                      p.setColor(0x55000000);
+                      cv.drawCircle(tx, cy + dp(2), r + dp(2), p);
+                      p.setColor(BG1 | 0xFF000000);
+                      cv.drawCircle(tx, cy, r, p);
+                      p.setStyle(Paint.Style.STROKE);
+                      p.setStrokeWidth(dp(3));
+                      p.setColor(ACC);
+                      cv.drawCircle(tx, cy, r - dp(1), p);
+                      p.setStyle(Paint.Style.FILL);
+                      cv.drawCircle(tx, cy, dp(6), p);
+                  }
+
+                  @Override
+                  public boolean onTouchEvent(MotionEvent e) {
+                      float x0 = padX(), x1 = getWidth() - padX();
+                      int a = e.getActionMasked();
+                      if (a == MotionEvent.ACTION_DOWN) {
+                          dragging = true;
+                          getParent().requestDisallowInterceptTouchEvent(true);
+                      }
+                      if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_MOVE || a == MotionEvent.ACTION_UP) {
+                          float fr = Math.max(0, Math.min(1, (e.getX() - x0) / (x1 - x0)));
+                          int v = FMIN + Math.round(fr * (FMAX - FMIN) / 10f) * 10;
+                          setF(v);
+                          tvFreq.setText(Station.fmt(v));
+                          long nw = System.currentTimeMillis();
+                          if (a == MotionEvent.ACTION_MOVE && v != liveV && nw - liveT >= 120) {
+                              liveV = v;
+                              liveT = nw;
+                              tuner.tune(MainActivity.this, v, MainActivity.class);
+                          }
+                          if (a == MotionEvent.ACTION_UP) {
+                              dragging = false;
+                              tuneTo(v);
+                          }
+                      }
+                      if (a == MotionEvent.ACTION_CANCEL) {
+                          dragging = false;
+                          updateUi();
+                      }
+                      return true;
+                  }
+              }
+
+              /** Відтінок < 0 дає чорний, > 360 дає білий. */
+              int hsvc(float[] c) {
+                  if (c[0] < 0) return 0xFF000000;
+                  if (c[0] > 360) return 0xFFFFFFFF;
+                  return android.graphics.Color.HSVToColor(c);
+              }
+
+              int dimc(int col, float k) {
+                  return 0xFF000000 | (Math.round(((col >> 16) & 255) * k) << 16) | (Math.round(((col >> 8) & 255) * k) << 8) | Math.round((col & 255) * k);
+              }
+
+              java.io.File syncFile() {
+                  return new java.io.File(android.os.Environment.getExternalStorageDirectory(), "fordtheme.cfg");
+              }
+
+              static final String[] SYNC_F = {"cH", "cS", "cV", "bH", "bS", "bV"};
+              static final float[] SYNC_FD = {4, 0.95f, 0.95f, 4, 0.9f, 0.25f};
+
+              /** Читає спільний файл теми, якщо він новіший за збережену тему. */
+              boolean syncIn() {
+                  if (!uisp.getBoolean("sync", true)) return false;
+                  try {
+                      java.io.File f = syncFile();
+                      if (!f.exists()) return false;
+                      java.util.Properties p = new java.util.Properties();
+                      java.io.FileInputStream in = new java.io.FileInputStream(f);
+                      p.load(in);
+                      in.close();
+                      long ts = Long.parseLong(p.getProperty("ts", "0"));
+                      if (ts <= uisp.getLong("ts", 0)) return false;
+                      SharedPreferences.Editor e = uisp.edit();
+                      for (int i = 0; i < SYNC_F.length; i++) e.putFloat(SYNC_F[i], Float.parseFloat(p.getProperty(SYNC_F[i], "" + SYNC_FD[i])));
+                      e.putInt("bstyle", Integer.parseInt(p.getProperty("bstyle", "0")));
+                      e.putInt("glow", Integer.parseInt(p.getProperty("glow", "0")));
+                      e.putInt("bglow", Integer.parseInt(p.getProperty("bglow", "0")));
+                      e.putBoolean("outl_b", p.getProperty("outl_b", "0").equals("1"));
+                      e.putInt("outW_b", Integer.parseInt(p.getProperty("outW_b", "3")));
+                      e.putInt("outC_b", Integer.parseInt(p.getProperty("outC_b", "-1")));
+                      e.putBoolean("bDark", p.getProperty("bDark", "1").equals("1"));
+                      e.putBoolean("tDark", p.getProperty("tDark", "1").equals("1"));
+                      e.putLong("ts", ts).apply();
+                      return true;
+                  } catch (Throwable x) {
+                      return false;
+                  }
+              }
+
+              void syncOut() {
+                  if (!uisp.getBoolean("sync", true)) return;
+                  try {
+                      long ts = System.currentTimeMillis();
+                      java.util.Properties p = new java.util.Properties();
+                      for (int i = 0; i < SYNC_F.length; i++) p.setProperty(SYNC_F[i], "" + uisp.getFloat(SYNC_F[i], SYNC_FD[i]));
+                      p.setProperty("bstyle", "" + uisp.getInt("bstyle", 0));
+                      p.setProperty("glow", "" + uisp.getInt("glow", 0));
+                      p.setProperty("bglow", "" + uisp.getInt("bglow", 0));
+                      p.setProperty("outl_b", uisp.getBoolean("outl_b", false) ? "1" : "0");
+                      p.setProperty("outW_b", "" + uisp.getInt("outW_b", 3));
+                      p.setProperty("outC_b", "" + uisp.getInt("outC_b", -1));
+                      p.setProperty("bDark", uisp.getBoolean("bDark", true) ? "1" : "0");
+                      p.setProperty("tDark", uisp.getBoolean("tDark", true) ? "1" : "0");
+                      p.setProperty("ts", "" + ts);
+                      java.io.FileOutputStream o = new java.io.FileOutputStream(syncFile());
+                      p.store(o, "FordTheme");
+                      o.close();
+                      uisp.edit().putLong("ts", ts).apply();
+                  } catch (Throwable x) {
+                      toastMsg("Не вдалось записати спільну тему: " + x);
+                  }
+              }
+
+              void toastMsg(String s) {
+                  android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show();
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  if (uisp != null && syncIn()) recreate();
+              }
+
+              void applyTheme() {
+                  int ti = Math.min(TH.length - 1, Math.max(0, uisp.getInt("theme", 0)));
+                  int[] t = TH[ti];
+                  if (true) {
+                      float[] tx = {uisp.getFloat("cH", 4), uisp.getFloat("cS", 0.95f), uisp.getFloat("cV", 0.95f)};
+                      float[] bl = {uisp.getFloat("bH", 4), uisp.getFloat("bS", 0.9f), uisp.getFloat("bV", 0.25f)};
+                      boolean bd = uisp.getBoolean("bDark", true), td = uisp.getBoolean("tDark", true);
+                      int tc = hsvc(tx), bc = hsvc(bl);
+                      t = new int[]{
+                              bd ? dimc(bc, 0.35f) : bc, bd ? 0xFF000000 : bc,
+                              tc, 0xCC000000 | ((bd ? dimc(bc, 0.6f) : bc) & 0xFFFFFF),
+                              bc, tc, td ? dimc(tc, 0.75f) : tc};
+                  }
+                  glowR = uisp.getInt("glow", 0) / 100f * dp(14);
+                  BG1 = t[0];
+                  BG2 = t[1];
+                  ACC = t[2];
+                  CARD = (0x80 << 24) | (t[3] & 0xFFFFFF);
+                  BTN = t[4];
+                  TXT = t[5];
+                  DIM = t[6];
+              }
+
+              void buildUi() {
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{BG1, BG2}));
+                  root.setPadding(dp(10), dp(8), dp(10), dp(8));
+
+                  backBar = new LinearLayout(this);
+                  Glyph bk = new Glyph(2, "Назад", 19);
+                  bk.setOnClickListener(v -> showTab(0));
+                  LinearLayout.LayoutParams bkp = new LinearLayout.LayoutParams(dp(220), dp(58));
+                  bkp.setMargins(dp(4), 0, dp(4), dp(8));
+                  backBar.addView(bk, bkp);
+                  backBar.setVisibility(View.GONE);
+                  root.addView(backBar);
+
+                  FrameLayout content = new FrameLayout(this);
+                  root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
+                  tabs[0] = buildMain();
+                  tabs[1] = buildFavTab();
+                  tabs[2] = buildAllTab();
+                  for (View v : tabs) content.addView(v, new FrameLayout.LayoutParams(-1, -1));
+                  setContentView(root);
+                  showTab(curTab);
+              }
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  CrashGuard.install(this);
+                  String crash = CrashGuard.take(this);
+                  if (crash != null) {
+                      CrashGuard.show(this, crash);
+                      return;
+                  }
+                  uisp = getSharedPreferences("ui", MODE_PRIVATE);
+                  if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 7);
+                  }
+                  syncIn();
+                  applyTheme();
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  store = new Store(this);
+                  tuner = new Tuner(this::onState);
+                  land = getResources().getDisplayMetrics().widthPixels > getResources().getDisplayMetrics().heightPixels * 1.2;
+
+                  buildUi();
+
+                  tuner.setHost(this, MainActivity.class);
+                  boolean ok = tuner.start();
+                  if (!ok) tvSub.setText("Немає зв'язку з тюнером: " + tuner.error);
+                  cur = store.last() >= FMIN && store.last() <= FMAX ? store.last() : 0;
+                  updateUi();
+                  if (b == null) {
+                      // при запуску: вмикаємо тюнер на останній станції
+                      tuner.tune(this, cur, MainActivity.class);
+                  }
+              }
+
+              void themeDialog() {
+                  customDialog();
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (curTab != 0) showTab(0);
+                  else super.onBackPressed();
+              }
+
+              android.graphics.Bitmap pauseBmp() {
+                  int s = 256;
+                  android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888);
+                  Canvas cv = new Canvas(b);
+                  Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  p.setColor(ACC);
+                  p.setStyle(Paint.Style.STROKE);
+                  p.setStrokeWidth(10);
+                  cv.drawCircle(s / 2f, s / 2f, s / 2f - 12, p);
+                  p.setStyle(Paint.Style.FILL);
+                  cv.drawRoundRect(new RectF(80, 66, 112, 190), 8, 8, p);
+                  cv.drawRoundRect(new RectF(144, 66, 176, 190), 8, 8, p);
+                  return b;
+              }
+
+              static final float[][] METAL = {{45, 0.75f, 0.95f}, {0, 0f, 0.80f}, {30, 0.65f, 0.70f}, {20, 0.70f, 0.80f}, {200, 0.06f, 0.85f}, {10, 0.35f, 0.90f}, {210, 0.12f, 0.60f}, {0, 0f, 0.35f}};
+
+              GradientDrawable metalBg(int radiusDp, int rgb, int alpha) {
+                  GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{
+                          withA(mixC(rgb, 0xFFFFFF, 0.55f), alpha), withA(rgb, alpha), withA(mixC(rgb, 0x000000, 0.38f), alpha), withA(mixC(rgb, 0xFFFFFF, 0.22f), alpha)});
+                  g.setCornerRadius(dp(radiusDp));
+                  return g;
+              }
+
+              android.graphics.drawable.Drawable glowWrap(android.graphics.drawable.Drawable base, int radiusDp, int col, int g) {
+                  if (g <= 0) return base;
+                  int n = 5;
+                  android.graphics.drawable.Drawable[] ls = new android.graphics.drawable.Drawable[n + 1];
+                  ls[0] = base;
+                  int w = Math.max(1, dp(2));
+                  for (int i = 0; i < n; i++) {
+                      GradientDrawable ring = new GradientDrawable();
+                      ring.setColor(0);
+                      ring.setCornerRadius(Math.max(1, dp(radiusDp) - i * w));
+                      ring.setStroke(w, withA(col, Math.round(255 * (g / 100f) * 0.55f * (1f - i / (float) n))));
+                      ls[i + 1] = ring;
+                  }
+                  android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(ls);
+                  for (int i = 0; i < n; i++) ld.setLayerInset(i + 1, i * w, i * w, i * w, i * w);
+                  return ld;
+              }
+
+              android.graphics.drawable.Drawable outlineWrap(android.graphics.drawable.Drawable d, int radiusDp) {
+                  if (!uisp.getBoolean("outl_b", false)) return d;
+                  GradientDrawable ring = new GradientDrawable();
+                  ring.setColor(0);
+                  ring.setCornerRadius(dp(radiusDp));
+                  ring.setStroke(Math.max(1, dp(uisp.getInt("outW_b", 3))), uisp.getInt("outC_b", -1) | 0xFF000000);
+                  return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{d, ring});
+              }
+
+              android.graphics.drawable.Drawable blockBg(int base, int radiusDp, float radialPx) {
+                  GradientDrawable core;
+                  if (uisp.getInt("met1", -1) >= 0) {
+                      int mc = hsvc(new float[]{uisp.getFloat("bH", 4), uisp.getFloat("bS", 0.9f), uisp.getFloat("bV", 0.25f)});
+                      core = metalBg(radiusDp, mc & 0xFFFFFF, base >>> 24);
+                  } else {
+                      core = styled(base, radiusDp, radialPx);
+                  }
+                  return outlineWrap(glowWrap(core, radiusDp, ACC, uisp.getInt("bglow", 0)), radiusDp);
+              }
+
+              class Wheel extends View {
+                  float h = 0, s = 0, v = 1;
+                  Bitmap bmp;
+                  Runnable cb;
+                  final Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  Wheel(Context cx) {
+                      super(cx);
+                  }
+
+                  @Override
+                  protected void onSizeChanged(int w, int hh, int ow, int oh) {
+                      int n = Math.min(w, hh);
+                      if (n <= 0) return;
+                      bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+                      int[] pxs = new int[n * n];
+                      float r = n / 2f;
+                      float[] hv = {0, 0, 1};
+                      for (int y = 0; y < n; y++) {
+                          for (int x = 0; x < n; x++) {
+                              float dx = x + 0.5f - r, dy = y + 0.5f - r;
+                              float d = (float) Math.sqrt(dx * dx + dy * dy);
+                              if (d > r) {
+                                  pxs[y * n + x] = 0;
+                                  continue;
+                              }
+                              float an = (float) Math.toDegrees(Math.atan2(dy, dx));
+                              if (an < 0) an += 360;
+                              hv[0] = an;
+                              hv[1] = d / r;
+                              pxs[y * n + x] = Color.HSVToColor(hv);
+                          }
+                      }
+                      bmp.setPixels(pxs, 0, n, 0, 0, n, n);
+                  }
+
+                  @Override
+                  protected void onDraw(Canvas cv) {
+                      if (bmp == null) return;
+                      float n = bmp.getWidth(), r = n / 2f;
+                      cv.drawBitmap(bmp, 0, 0, null);
+                      wp.setStyle(Paint.Style.FILL);
+                      wp.setColor(Color.argb(Math.round((1 - v) * 255), 0, 0, 0));
+                      cv.drawCircle(r, r, r, wp);
+                      double an = Math.toRadians(h);
+                      float mx = r + (float) Math.cos(an) * s * r, my = r + (float) Math.sin(an) * s * r;
+                      wp.setStyle(Paint.Style.STROKE);
+                      wp.setStrokeWidth(dp(4));
+                      wp.setColor(0xFF000000);
+                      cv.drawCircle(mx, my, dp(11), wp);
+                      wp.setStrokeWidth(dp(2));
+                      wp.setColor(0xFFFFFFFF);
+                      cv.drawCircle(mx, my, dp(11), wp);
+                  }
+
+                  @Override
+                  public boolean onTouchEvent(MotionEvent e) {
+                      if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                      float r = getWidth() / 2f;
+                      float dx = e.getX() - r, dy = e.getY() - r;
+                      float d = (float) Math.sqrt(dx * dx + dy * dy);
+                      float an = (float) Math.toDegrees(Math.atan2(dy, dx));
+                      if (an < 0) an += 360;
+                      h = an;
+                      s = Math.min(1f, d / r);
+                      invalidate();
+                      if (cb != null) cb.run();
+                      return true;
+                  }
+              }
+
+              class RstGlyph extends View {
+                  int col = 0xFFFFFFFF;
+                  final Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  RstGlyph(Context cx) {
+                      super(cx);
+                      setClickable(true);
+                  }
+
+                  @Override
+                  protected void onDraw(Canvas cv) {
+                      float s = Math.min(getWidth(), getHeight()) * 0.36f;
+                      cv.translate(getWidth() / 2f, getHeight() / 2f);
+                      gp.setColor(col);
+                      gp.setStyle(Paint.Style.STROKE);
+                      gp.setStrokeWidth(s * 0.16f);
+                      gp.setStrokeCap(Paint.Cap.ROUND);
+                      gp.setStrokeJoin(Paint.Join.ROUND);
+                      cv.drawArc(new RectF(-s * 0.6f, -s * 0.6f, s * 0.6f, s * 0.6f), -60, 300, false, gp);
+                      float ex = (float) Math.cos(Math.toRadians(240)) * 0.6f * s, ey = (float) Math.sin(Math.toRadians(240)) * 0.6f * s;
+                      Path hp = new Path();
+                      hp.moveTo(ex + 0.866f * 0.45f * s, ey - 0.5f * 0.45f * s);
+                      hp.lineTo(ex + 0.5f * 0.35f * s, ey + 0.866f * 0.35f * s);
+                      hp.lineTo(ex - 0.5f * 0.35f * s, ey - 0.866f * 0.35f * s);
+                      hp.close();
+                      gp.setStyle(Paint.Style.FILL);
+                      cv.drawPath(hp, gp);
+                  }
+              }
+
+              float[] hsvIn(float h, float s, float v) {
+                  if (h < 0) return new float[]{0, 0, 0};
+                  if (h > 360) return new float[]{0, 0, 1};
+                  return new float[]{h, s, v};
+              }
+
+              void liveRebuild() {
+                  applyTheme();
+                  buildUi();
+                  updateUi();
+              }
+
+              void outlineDialog(final Runnable after) {
+                  final Dialog od = new Dialog(this);
+                  od.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+                  LinearLayout pn = new LinearLayout(this);
+                  pn.setOrientation(LinearLayout.VERTICAL);
+                  pn.setPadding(dp(14), dp(10), dp(14), dp(12));
+                  GradientDrawable pg = new GradientDrawable();
+                  pg.setColor(0xEE101010);
+                  pg.setCornerRadius(dp(16));
+                  pg.setStroke(dp(1), 0x55FFFFFF);
+                  pn.setBackground(pg);
+                  TextView ti = new TextView(this);
+                  ti.setText("Контур блоків: колір і товщина");
+                  ti.setTextColor(0xFFDDDDDD);
+                  ti.setTextSize(17);
+                  pn.addView(ti);
+                  final View sample = new View(this);
+                  LinearLayout.LayoutParams smp = new LinearLayout.LayoutParams(-1, dp(44));
+                  smp.setMargins(0, dp(8), 0, dp(8));
+                  pn.addView(sample, smp);
+                  final Runnable upd = () -> {
+                      GradientDrawable sg = new GradientDrawable();
+                      sg.setColor(0x33000000);
+                      sg.setCornerRadius(dp(12));
+                      sg.setStroke(Math.max(1, dp(uisp.getInt("outW_b", 3))), uisp.getInt("outC_b", -1) | 0xFF000000);
+                      sample.setBackground(sg);
+                  };
+                  upd.run();
+                  final float[] hs = {0, 45, 90, 135, 180, 225, 270, 315};
+                  final float[][] var = {{1f, 1f}, {1f, 0.65f}, {0.5f, 1f}};
+                  for (int r = 0; r < 4; r++) {
+                      LinearLayout rw = new LinearLayout(this);
+                      for (int q = 0; q < 8; q++) {
+                          final int col = r == 0
+                                  ? Color.HSVToColor(new float[]{0, 0, q / 7f})
+                                  : Color.HSVToColor(new float[]{hs[q], var[r - 1][0], var[r - 1][1]});
+                          View sv = new View(this);
+                          GradientDrawable sgd = new GradientDrawable();
+                          sgd.setColor(col);
+                          sgd.setCornerRadius(dp(6));
+                          sgd.setStroke(dp(1), 0x55FFFFFF);
+                          sv.setBackground(sgd);
+                          sv.setOnClickListener(x -> {
+                              uisp.edit().putInt("outC_b", col | 0xFF000000).apply();
+                              upd.run();
+                              after.run();
+                          });
+                          LinearLayout.LayoutParams lpp = new LinearLayout.LayoutParams(0, dp(34), 1);
+                          lpp.setMargins(dp(2), dp(2), dp(2), dp(2));
+                          rw.addView(sv, lpp);
+                      }
+                      pn.addView(rw);
+                  }
+                  TextView tw = new TextView(this);
+                  tw.setText("Товщина");
+                  tw.setTextColor(0xFFDDDDDD);
+                  tw.setTextSize(16);
+                  tw.setPadding(0, dp(8), 0, 0);
+                  pn.addView(tw);
+                  android.widget.SeekBar ts = new android.widget.SeekBar(this);
+                  ts.setMax(9);
+                  ts.setProgress(Math.max(0, Math.min(9, uisp.getInt("outW_b", 3) - 1)));
+                  ts.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                      @Override
+                      public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
+                          if (!user) return;
+                          uisp.edit().putInt("outW_b", p + 1).apply();
+                          upd.run();
+                          after.run();
+                      }
+
+                      @Override
+                      public void onStartTrackingTouch(android.widget.SeekBar s) {
+                      }
+
+                      @Override
+                      public void onStopTrackingTouch(android.widget.SeekBar s) {
+                      }
+                  });
+                  pn.addView(ts, new LinearLayout.LayoutParams(-1, dp(40)));
+                  Button ok = new Button(this);
+                  ok.setText("Готово");
+                  ok.setAllCaps(false);
+                  ok.setPadding(dp(10), 0, dp(10), 0);
+                  ok.setMinHeight(0);
+                  ok.setMinimumHeight(0);
+                  ok.setOnClickListener(x -> od.dismiss());
+                  pn.addView(ok, new LinearLayout.LayoutParams(-1, dp(46)));
+                  od.setContentView(pn);
+                  android.view.Window w2 = od.getWindow();
+                  w2.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+                  w2.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                  android.util.DisplayMetrics dm2 = getResources().getDisplayMetrics();
+                  w2.setLayout(Math.min(dp(440), dm2.widthPixels - dp(16)), -2);
+                  w2.setGravity(Gravity.BOTTOM | Gravity.RIGHT);
+                  od.show();
+              }
+
+              void customDialog() {
+                  final float[][] c = new float[2][];
+                  c[0] = hsvIn(uisp.getFloat("cH", 4), uisp.getFloat("cS", 0.95f), uisp.getFloat("cV", 0.95f));
+                  c[1] = hsvIn(uisp.getFloat("bH", 4), uisp.getFloat("bS", 0.9f), uisp.getFloat("bV", 0.25f));
+                  final int[] g = {uisp.getInt("glow", 0), uisp.getInt("bglow", 0)};
+                  final int[] sel = {0};
+                  final boolean[] busy = {false};
+                  final boolean[] applied = {false};
+                  final int[] met = {-1, uisp.getInt("met1", -1)};
+                  final Runnable[] R = new Runnable[2];
+                  final Runnable rbLive = () -> liveRebuild();
+                  final String[] KEYS = {"cH", "cS", "cV", "bH", "bS", "bV", "glow", "bglow", "bDark", "tDark", "bstyle", "met1", "outl_b", "outW_b", "outC_b"};
+                  final java.util.Map<String, ?> snap = uisp.getAll();
+                  final java.util.List<TextView> tl = new java.util.ArrayList<TextView>();
+                  android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                  final boolean wide = dm.widthPixels / dm.density >= 700;
+                  final int panelW = wide ? dp(800) : dm.widthPixels - dp(12);
+
+                  final LinearLayout panel = new LinearLayout(this);
+                  panel.setOrientation(LinearLayout.VERTICAL);
+                  panel.setPadding(dp(12), dp(6), dp(12), dp(10));
+                  final GradientDrawable pbg = new GradientDrawable();
+                  pbg.setColor(0xE60C0C0C);
+                  pbg.setCornerRadius(dp(18));
+                  pbg.setStroke(dp(1), 0x55FFFFFF);
+                  panel.setBackground(pbg);
+
+                  TextView hd = new TextView(this);
+                  hd.setText("≡  Кольори і стиль  (потягніть)");
+                  hd.setTextColor(0xFFDDDDDD);
+                  tl.add(hd);
+                  hd.setTextSize(17);
+                  hd.setGravity(Gravity.CENTER);
+                  hd.setPadding(0, dp(8), 0, dp(8));
+                  LinearLayout hrow = new LinearLayout(this);
+                  hrow.setGravity(Gravity.CENTER_VERTICAL);
+                  hrow.addView(hd, new LinearLayout.LayoutParams(0, -2, 1));
+                  final RstGlyph bRst = new RstGlyph(this);
+                  hrow.addView(bRst, new LinearLayout.LayoutParams(dp(52), dp(44)));
+                  panel.addView(hrow, new LinearLayout.LayoutParams(-1, -2));
+
+                  LinearLayout cols = new LinearLayout(this);
+                  cols.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+                  panel.addView(cols, new LinearLayout.LayoutParams(-1, -2));
+                  LinearLayout left = new LinearLayout(this);
+                  left.setOrientation(LinearLayout.VERTICAL);
+                  cols.addView(left, new LinearLayout.LayoutParams(wide ? dp(380) : -1, -2));
+                  LinearLayout right = new LinearLayout(this);
+                  right.setOrientation(LinearLayout.VERTICAL);
+                  LinearLayout.LayoutParams rlp = wide ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2);
+                  if (wide) rlp.setMargins(dp(14), 0, 0, 0);
+                  cols.addView(right, rlp);
+
+                  final String[] TN = {"Текст", "Блоки"};
+                  final Button[] tb = new Button[2];
+                  LinearLayout tabs = new LinearLayout(this);
+                  for (int i = 0; i < 2; i++) {
+                      final int ii = i;
+                      tb[i] = new Button(this);
+                      tb[i].setAllCaps(false);
+                      tb[i].setText(TN[i]);
+                      tb[i].setSingleLine(true);
+                      tb[i].setPadding(0, 0, 0, 0);
+                      tb[i].setMinHeight(0);
+                      tb[i].setMinimumHeight(0);
+                      tb[i].setTextSize(16);
+                      tb[i].setOnClickListener(v -> {
+                          sel[0] = ii;
+                          R[0].run();
+                      });
+                      LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, dp(48), 1);
+                      tp.setMargins(dp(2), 0, dp(2), 0);
+                      tabs.addView(tb[i], tp);
+                  }
+                  left.addView(tabs, new LinearLayout.LayoutParams(-1, -2));
+
+                  final Wheel wheel = new Wheel(this);
+                  int ws = wide ? dp(236) : Math.min(dp(220), panelW - dp(60));
+                  LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(ws, ws);
+                  wlp.gravity = Gravity.CENTER_HORIZONTAL;
+                  wlp.setMargins(0, dp(10), 0, dp(8));
+                  left.addView(wheel, wlp);
+
+                  final float[] PS = {1f, 0.85f, 0.7f, 0.55f, 0.4f, 0.25f, 0.12f};
+                  final float[] PV = {0.22f, 0.38f, 0.54f, 0.7f, 0.86f, 1f};
+                  final GradientDrawable[] swg = new GradientDrawable[42];
+                  final float[][] swv = new float[42][2];
+                  for (int r = 0; r < 6; r++) {
+                      LinearLayout rw = new LinearLayout(this);
+                      for (int q = 0; q < 7; q++) {
+                          final int idx = r * 7 + q;
+                          View sv = new View(this);
+                          swg[idx] = new GradientDrawable();
+                          swg[idx].setCornerRadius(dp(6));
+                          swg[idx].setStroke(dp(1), 0x55FFFFFF);
+                          sv.setBackground(swg[idx]);
+                          sv.setOnClickListener(v -> {
+                              float[] cur = c[sel[0]];
+                              cur[1] = swv[idx][0];
+                              cur[2] = swv[idx][1];
+                              met[sel[0]] = -1;
+                              R[0].run();
+                              R[1].run();
+                          });
+                          LinearLayout.LayoutParams sp2 = new LinearLayout.LayoutParams(0, dp(30), 1);
+                          sp2.setMargins(dp(2), dp(2), dp(2), dp(2));
+                          rw.addView(sv, sp2);
+                      }
+                      left.addView(rw, new LinearLayout.LayoutParams(-1, -2));
+                  }
+
+                  final GradientDrawable[] mg = new GradientDrawable[8];
+                  LinearLayout mrow = new LinearLayout(this);
+                  for (int i = 0; i < 8; i++) {
+                      final int mi = i;
+                      View mv = new View(this);
+                      int mcol = Color.HSVToColor(METAL[i]) & 0xFFFFFF;
+                      mg[i] = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF000000 | mixC(mcol, 0xFFFFFF, 0.55f), 0xFF000000 | mcol, 0xFF000000 | mixC(mcol, 0x000000, 0.38f), 0xFF000000 | mixC(mcol, 0xFFFFFF, 0.22f)});
+                      mg[i].setCornerRadius(dp(6));
+                      mv.setBackground(mg[i]);
+                      mv.setOnClickListener(x -> {
+                          c[sel[0]] = new float[]{METAL[mi][0], METAL[mi][1], METAL[mi][2]};
+                          met[sel[0]] = mi;
+                          R[0].run();
+                          R[1].run();
+                      });
+                      LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, dp(30), 1);
+                      mlp.setMargins(dp(2), dp(6), dp(2), dp(2));
+                      mrow.addView(mv, mlp);
+                  }
+                  left.addView(mrow, new LinearLayout.LayoutParams(-1, -2));
+
+                  final String[] SN = {"Яскравість", "Світіння"};
+                  final android.widget.SeekBar[] sk = new android.widget.SeekBar[2];
+                  for (int k = 0; k < 2; k++) {
+                      final int kk = k;
+                      TextView lb = new TextView(this);
+                      lb.setText(SN[k]);
+                      lb.setTextSize(16);
+                      right.addView(lb);
+                      tl.add(lb);
+                      sk[k] = new android.widget.SeekBar(this);
+                      sk[k].setMax(100);
+                      sk[k].setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                          @Override
+                          public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
+                              if (!user || busy[0]) return;
+                              if (kk == 1) g[sel[0]] = p;
+                              else c[sel[0]][2] = p / 100f;
+                              R[0].run();
+                              R[1].run();
+                          }
+
+                          @Override
+                          public void onStartTrackingTouch(android.widget.SeekBar s) {
+                          }
+
+                          @Override
+                          public void onStopTrackingTouch(android.widget.SeekBar s) {
+                          }
+                      });
+                      right.addView(sk[k], new LinearLayout.LayoutParams(-1, dp(40)));
+                  }
+
+                  final LinearLayout styleBox = new LinearLayout(this);
+                  styleBox.setOrientation(LinearLayout.VERTICAL);
+                  TextView stl = new TextView(this);
+                  stl.setText("Стиль блоків");
+                  stl.setTextSize(16);
+                  styleBox.addView(stl);
+                  tl.add(stl);
+                  final android.widget.Spinner spn = new android.widget.Spinner(this);
+                  spn.setAdapter(new android.widget.ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, BSN) {
+                      @Override
+                      public View getView(int pos, View cv, ViewGroup par) {
+                          TextView tv = (TextView) super.getView(pos, cv, par);
+                          tv.setTextColor(hsvc(c[0]) | 0xFF000000);
+                          return tv;
+                      }
+
+                      @Override
+                      public View getDropDownView(int pos, View cv, ViewGroup par) {
+                          TextView tv = (TextView) super.getDropDownView(pos, cv, par);
+                          tv.setTextColor(hsvc(c[0]) | 0xFF000000);
+                          tv.setBackgroundColor(dimc(hsvc(c[1]), 0.4f));
+                          return tv;
+                      }
+                  });
+                  spn.setSelection(Math.min(BSN.length - 1, uisp.getInt("bstyle", 0)));
+                  spn.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+                      @Override
+                      public void onItemSelected(android.widget.AdapterView<?> par, View v, int pos, long id) {
+                          if (pos != uisp.getInt("bstyle", 0)) R[1].run();
+                      }
+
+                      @Override
+                      public void onNothingSelected(android.widget.AdapterView<?> par) {
+                      }
+                  });
+                  styleBox.addView(spn, new LinearLayout.LayoutParams(-1, dp(48)));
+                  right.addView(styleBox);
+
+                  final android.widget.CheckBox cb1 = new android.widget.CheckBox(this);
+                  cb1.setText("Затемнювати фон і плитки");
+                  cb1.setChecked(uisp.getBoolean("bDark", true));
+                  final android.widget.CheckBox cb2 = new android.widget.CheckBox(this);
+                  cb2.setText("Затемнювати другорядний текст");
+                  cb2.setChecked(uisp.getBoolean("tDark", true));
+                  final android.widget.CheckBox cb3 = new android.widget.CheckBox(this);
+                  cb3.setText("Синхронізувати кольори з програмою Лаунчер, Передача і Діагностика");
+                  cb3.setChecked(uisp.getBoolean("sync", true));
+                  final android.widget.CheckBox cb4 = new android.widget.CheckBox(this);
+                  cb4.setText("Контур");
+                  cb4.setChecked(uisp.getBoolean("outl_b", false));
+                  final Button bOut = new Button(this);
+                  bOut.setText("Налаштувати");
+                  final LinearLayout orow = new LinearLayout(this);
+                  for (android.widget.CheckBox cx : new android.widget.CheckBox[]{cb1, cb2, cb4, cb3}) {
+                      tl.add(cx);
+                      cx.setTextSize(15);
+                      if (cx == cb3) {
+                          right.addView(cx);
+                      } else if (cx == cb4) {
+                          orow.setGravity(Gravity.CENTER_VERTICAL);
+                          orow.addView(cb4, new LinearLayout.LayoutParams(0, -2, 1));
+                          orow.addView(bOut, new LinearLayout.LayoutParams(-2, dp(40)));
+                          right.addView(orow);
+                      } else {
+                          right.addView(cx);
+                      }
+                  }
+                  cb1.setOnCheckedChangeListener((v, on) -> R[1].run());
+                  cb2.setOnCheckedChangeListener((v, on) -> R[1].run());
+                  cb4.setOnCheckedChangeListener((v, on) -> {
+                      if (busy[0]) return;
+                      uisp.edit().putBoolean("outl_b", on).apply();
+                      R[1].run();
+                      if (on) outlineDialog(R[1]);
+                  });
+                  bOut.setOnClickListener(v -> {
+                      if (!cb4.isChecked()) cb4.setChecked(true);
+                      else outlineDialog(R[1]);
+                  });
+
+                  LinearLayout fb = new LinearLayout(this);
+                  final Button bNo = new Button(this);
+                  bNo.setText("Скасувати");
+                  final Button bOk = new Button(this);
+                  bOk.setText("Застосувати");
+                  LinearLayout.LayoutParams nop = new LinearLayout.LayoutParams(0, dp(48), 1);
+                  nop.setMargins(0, 0, dp(4), 0);
+                  fb.addView(bNo, nop);
+                  LinearLayout.LayoutParams okp = new LinearLayout.LayoutParams(0, dp(48), 1);
+                  okp.setMargins(dp(4), 0, 0, 0);
+                  fb.addView(bOk, okp);
+                  LinearLayout.LayoutParams fbp = new LinearLayout.LayoutParams(-1, -2);
+                  fbp.setMargins(0, dp(8), 0, 0);
+                  right.addView(fb, fbp);
+
+                  R[1] = () -> {
+                      SharedPreferences.Editor ed = uisp.edit();
+                      ed.putFloat("cH", c[0][0]).putFloat("cS", c[0][1]).putFloat("cV", c[0][2]);
+                      ed.putFloat("bH", c[1][0]).putFloat("bS", c[1][1]).putFloat("bV", c[1][2]);
+                      ed.putInt("glow", g[0]).putInt("bglow", g[1]);
+                      ed.putBoolean("bDark", cb1.isChecked()).putBoolean("tDark", cb2.isChecked());
+                      ed.putInt("bstyle", spn.getSelectedItemPosition());
+                      ed.putInt("met1", met[1]);
+                      ed.apply();
+                      ui.removeCallbacks(rbLive);
+                      ui.postDelayed(rbLive, 150);
+                  };
+                  R[0] = () -> {
+                      busy[0] = true;
+                      float[] cur = c[sel[0]];
+                      wheel.h = cur[0];
+                      wheel.s = cur[1];
+                      wheel.v = cur[2];
+                      wheel.invalidate();
+                      sk[0].setProgress(Math.round(cur[2] * 100));
+                      sk[1].setProgress(g[sel[0]]);
+                      styleBox.setVisibility(sel[0] == 1 ? View.VISIBLE : View.GONE);
+                      orow.setVisibility(sel[0] == 1 ? View.VISIBLE : View.GONE);
+                      for (int i = 0; i < 8; i++) mg[i].setStroke(dp(met[sel[0]] == i ? 3 : 1), met[sel[0]] == i ? 0xFFFFFFFF : 0x55FFFFFF);
+                      boolean gray = cur[1] < 0.12f;
+                      for (int r = 0; r < 6; r++) {
+                          for (int q = 0; q < 7; q++) {
+                              int idx = r * 7 + q;
+                              float sv, vv;
+                              if (gray) {
+                                  sv = 0;
+                                  vv = idx / 41f;
+                              } else {
+                                  sv = PS[q];
+                                  vv = PV[r];
+                              }
+                              swv[idx][0] = sv;
+                              swv[idx][1] = vv;
+                              swg[idx].setColor(Color.HSVToColor(new float[]{cur[0], sv, vv}));
+                          }
+                      }
+                      int txc = hsvc(c[0]) | 0xFF000000;
+                      for (int i = 0; i < 2; i++) {
+                          int col = Color.HSVToColor(c[i]);
+                          GradientDrawable d = new GradientDrawable();
+                          d.setCornerRadius(dp(12));
+                          d.setColor(i == 1 ? col : 0x66000000);
+                          d.setStroke(dp(i == sel[0] ? 3 : 1), i == sel[0] ? 0xFFFFFFFF : 0x66FFFFFF);
+                          tb[i].setBackground(d);
+                          int tc = col;
+                          if (i == 1) {
+                              float lum = (0.3f * ((col >> 16) & 255) + 0.59f * ((col >> 8) & 255) + 0.11f * (col & 255)) / 255f;
+                              tc = lum > 0.6f ? 0xFF000000 : 0xFFFFFFFF;
+                          }
+                          tb[i].setTextColor(tc);
+                          float gr = g[i] / 100f * dp(14);
+                          if (i == 0) tb[i].setShadowLayer(gr, 0, 0, col);
+                          else tb[i].setShadowLayer(0, 0, 0, 0);
+                      }
+                      for (TextView tx : tl) tx.setTextColor(txc);
+                      pbg.setColor(0xE6000000 | (dimc(hsvc(c[1]), 0.4f) & 0xFFFFFF));
+                      GradientDrawable gd = new GradientDrawable();
+                      gd.setColor(hsvc(c[1]) | 0xFF000000);
+                      gd.setCornerRadius(dp(12));
+                      gd.setStroke(dp(1), txc);
+                      bRst.setBackground(gd);
+                      bRst.col = txc;
+                      bRst.invalidate();
+                      for (Button bx : new Button[]{bNo, bOk, bOut}) {
+                          GradientDrawable bd = new GradientDrawable();
+                          bd.setColor(hsvc(c[1]) | 0xFF000000);
+                          bd.setCornerRadius(dp(12));
+                          bd.setStroke(dp(1), txc);
+                          bx.setBackground(bd);
+                          bx.setTextColor(txc);
+                          bx.setAllCaps(false);
+                          bx.setTextSize(15);
+                          bx.setPadding(dp(8), 0, dp(8), 0);
+                          bx.setMinHeight(0);
+                          bx.setMinimumHeight(0);
+                          bx.setMinWidth(0);
+                          bx.setMinimumWidth(0);
+                          bx.setGravity(Gravity.CENTER);
+                          bx.setIncludeFontPadding(false);
+                      }
+                      busy[0] = false;
+                  };
+                  wheel.cb = () -> {
+                      float[] cur = c[sel[0]];
+                      cur[0] = wheel.h;
+                      cur[1] = wheel.s;
+                      met[sel[0]] = -1;
+                      R[0].run();
+                      R[1].run();
+                  };
+
+                  final Dialog dlg = new Dialog(this);
+                  dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+                  ScrollView psv = new ScrollView(this);
+                  psv.addView(panel);
+                  dlg.setContentView(psv);
+                  final android.view.Window win = dlg.getWindow();
+                  win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+                  win.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                  win.setLayout(panelW, -2);
+                  dlg.setCanceledOnTouchOutside(false);
+
+                  final float[] dr = new float[4];
+                  hd.setOnTouchListener((v, e) -> {
+                      android.view.WindowManager.LayoutParams wl = win.getAttributes();
+                      switch (e.getActionMasked()) {
+                          case MotionEvent.ACTION_DOWN:
+                              dr[0] = e.getRawX();
+                              dr[1] = e.getRawY();
+                              dr[2] = wl.x;
+                              dr[3] = wl.y;
+                              break;
+                          case MotionEvent.ACTION_MOVE:
+                              wl.x = (int) (dr[2] + e.getRawX() - dr[0]);
+                              wl.y = (int) (dr[3] + e.getRawY() - dr[1]);
+                              win.setAttributes(wl);
+                              break;
+                          default:
+                              break;
+                      }
+                      return true;
+                  });
+
+                  bRst.setOnClickListener(v -> {
+                      c[0] = new float[]{2f, 0.60f, 0.95f};
+                      c[1] = new float[]{0f, 0.50f, 0.30f};
+                      g[0] = 0;
+                      g[1] = 0;
+                      met[0] = -1;
+                      met[1] = -1;
+                      uisp.edit().putBoolean("outl_b", false).putInt("outW_b", 3).putInt("outC_b", -1).apply();
+                      cb1.setChecked(true);
+                      cb2.setChecked(true);
+                      spn.setSelection(0);
+                      R[0].run();
+                      R[1].run();
+                  });
+                  bNo.setOnClickListener(v -> dlg.cancel());
+                  bOk.setOnClickListener(v -> {
+                      applied[0] = true;
+                      uisp.edit().putBoolean("sync", cb3.isChecked()).apply();
+                      dlg.dismiss();
+                  });
+                  dlg.setOnDismissListener(d -> {
+                      ui.removeCallbacks(rbLive);
+                      if (applied[0]) {
+                          syncOut();
+                          liveRebuild();
+                          return;
+                      }
+                      SharedPreferences.Editor e = uisp.edit();
+                      for (String k : KEYS) {
+                          Object o = snap.get(k);
+                          if (o instanceof Float) e.putFloat(k, (Float) o);
+                          else if (o instanceof Integer) e.putInt(k, (Integer) o);
+                          else if (o instanceof Boolean) e.putBoolean(k, (Boolean) o);
+                          else e.remove(k);
+                      }
+                      e.apply();
+                      liveRebuild();
+                  });
+                  R[0].run();
+                  dlg.show();
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (tuner != null) tuner.stop();
+                  super.onDestroy();
+              }
+
+              // ================= Вкладка «Радіо» =================
+
+              View buildMain() {
+                  LinearLayout main = new LinearLayout(this);
+                  main.setOrientation(land ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+
+                  LinearLayout left = new LinearLayout(this);
+                  left.setOrientation(LinearLayout.VERTICAL);
+                  left.setGravity(Gravity.CENTER);
+                  left.setPadding(dp(12), dp(10), dp(12), dp(10));
+                  ivLogo = new ImageView(this);
+                  ivLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                  left.addView(ivLogo, new LinearLayout.LayoutParams(dp(land ? 120 : 96), dp(land ? 120 : 96)));
+                  tvName = tv("—", 26, TXT, true);
+                  tvName.setGravity(Gravity.CENTER);
+                  tvName.setSingleLine(true);
+                  left.addView(tvName);
+                  tvFreq = tv("--.-", land ? 84 : 72, ACC, true);
+                  tvFreq.setGravity(Gravity.CENTER);
+                  left.addView(tvFreq);
+                  tvSub = tv("Чекаю дані тюнера…", 16, DIM, false);
+                  tvSub.setGravity(Gravity.CENTER);
+                  left.addView(tvSub);
+                  LinearLayout.LayoutParams lpL = land ? new LinearLayout.LayoutParams(0, -1, 1) : new LinearLayout.LayoutParams(-1, 0, 1);
+                  lpL.setMargins(dp(4), dp(4), dp(4), dp(4));
+                  FrameLayout leftBox = new FrameLayout(this);
+                  leftBox.setBackground(card(24));
+                  leftBox.addView(left, new FrameLayout.LayoutParams(-1, -1));
+                  leftBox.setOnClickListener(v -> doPause());
+                  tvStar = tv("☆", 34, DIM, false);
+                  tvStar.setGravity(Gravity.CENTER);
+                  tvStar.setOnClickListener(v -> toggleFav());
+                  FrameLayout.LayoutParams stp = new FrameLayout.LayoutParams(dp(60), dp(60), Gravity.TOP | Gravity.END);
+                  stp.setMargins(0, dp(6), dp(6), 0);
+                  leftBox.addView(tvStar, stp);
+                  main.addView(leftBox, lpL);
+
+                  LinearLayout right = new LinearLayout(this);
+                  right.setOrientation(LinearLayout.VERTICAL);
+                  right.setPadding(dp(6), dp(4), dp(6), dp(4));
+
+                  TextView lab = tv("87.5  —  108.0 МГц", 13, DIM, false);
+                  lab.setGravity(Gravity.CENTER);
+                  right.addView(lab);
+                  seek = new FreqSlider();
+                  right.addView(seek, new LinearLayout.LayoutParams(-1, dp(84)));
+
+                  LinearLayout r4 = new LinearLayout(this);
+                  int[] kinds = {0, 2, 3, 1};
+                  final Runnable[] acts = {this::doPrev, () -> tuner.stepDown(), () -> tuner.stepUp(), this::doNext};
+                  for (int i = 0; i < 4; i++) {
+                      Glyph g4 = new Glyph(kinds[i], "", 19);
+                      final Runnable ac = acts[i];
+                      g4.setOnClickListener(v -> ac.run());
+                      LinearLayout.LayoutParams p4 = new LinearLayout.LayoutParams(0, -1, 1);
+                      p4.setMargins(dp(4), dp(4), dp(4), dp(4));
+                      r4.addView(g4, p4);
+                  }
+                  right.addView(r4, new LinearLayout.LayoutParams(-1, 0, 1));
+                  btnScan = new Glyph(6, "Знайти", 19);
+                  right.addView(row2(new Glyph(-1, "Станції", 19), btnScan, () -> showTab(2), this::startScan));
+                  right.addView(row2(new Glyph(-1, "Обрані", 19), new Glyph(-1, "Тема", 19), () -> showTab(1), this::themeDialog));
+
+                  LinearLayout.LayoutParams lpR = land ? new LinearLayout.LayoutParams(0, -1, 1.15f) : new LinearLayout.LayoutParams(-1, 0, 1.3f);
+                  main.addView(right, lpR);
+                  return main;
+              }
+
+              void doPause() {
+                  if (!tuner.paused) {
+                      scanStop = true;
+                      seekWait = false;
+                      tuner.pause();
+                  } else {
+                      tuner.resume();
+                      ui.postDelayed(() -> tuner.tune(this, cur, MainActivity.class), 1500);
+                  }
+                  updateUi();
+              }
+
+              void doNext() {
+                  beginSeek();
+                  tuner.next();
+              }
+
+              void doPrev() {
+                  beginSeek();
+                  tuner.prev();
+              }
+
+              void beginSeek() {
+                  seekWait = true;
+                  seenSeek = false;
+                  seekT = System.currentTimeMillis();
+                  updateUi();
+                  ui.postDelayed(this::onState, 2700);
+                  ui.postDelayed(this::onState, 9200);
+              }
+
+              LinearLayout row2(View a, View b, final Runnable ra, final Runnable rb) {
+                  LinearLayout r = new LinearLayout(this);
+                  a.setOnClickListener(v -> ra.run());
+                  b.setOnClickListener(v -> rb.run());
+                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+                  p.setMargins(dp(4), dp(4), dp(4), dp(4));
+                  r.addView(a, p);
+                  r.addView(b, p);
+                  r.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1));
+                  return r;
+              }
+
+              // ================= Стан тюнера =================
+
+              void onState() {
+                  int f = tuner.freq;
+                  long now = System.currentTimeMillis();
+                  if (seekWait) {
+                      if (tuner.seeking) seenSeek = true;
+                      if ((seenSeek && !tuner.seeking) || (!seenSeek && now - seekT > 2500) || now - seekT > 9000) seekWait = false;
+                  }
+                  boolean hold = seekWait || scanning || tuner.busy();
+                  if (!hold && f >= FMIN && f <= FMAX) {
+                      cur = f;
+                      ui.removeCallbacks(saveRun);
+                      ui.postDelayed(saveRun, 1500);
+                  }
+                  updateUi();
+              }
+
+              final Runnable saveRun = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (cur >= FMIN && cur <= FMAX) {
+                          store.setLast(cur);
+                          Station s = store.get(cur);
+                          String ps = tuner.ps;
+                          if (s != null && s.name.isEmpty() && !ps.isEmpty() && tuner.freq == cur) {
+                              s.name = ps;
+                              store.save();
+                              refreshLists();
+                          }
+                      }
+                  }
+              };
+
+              String nameFor(int f) {
+                  Station s = store.get(f);
+                  if (s != null && !s.name.isEmpty()) return s.name;
+                  if (f == tuner.freq && !tuner.ps.isEmpty()) return tuner.ps;
+                  int i = Lviv.match(f);
+                  if (i >= 0) return (String) Lviv.LIST[i][1];
+                  return "FM " + Station.fmt(f);
+              }
+
+              String aliasFor(int f) {
+                  Station s = store.get(f);
+                  if (s != null && !s.alias.isEmpty()) return s.alias;
+                  int i = Lviv.match(f);
+                  return i >= 0 ? (String) Lviv.LIST[i][2] : "";
+              }
+
+              void updateUi() {
+                  if (cur <= 0) return;
+                  if (!dragging) {
+                      tvFreq.setText(Station.fmt(cur));
+                      seek.setF(cur);
+                  }
+                  String name = nameFor(cur);
+                  tvName.setText(name);
+                  if (tuner.paused) {
+                      if (!wasPaused) {
+                          wasPaused = true;
+                          ivLogo.setTag("pause");
+                          ivLogo.setImageBitmap(pauseBmp());
+                      }
+                  } else if (wasPaused) {
+                      wasPaused = false;
+                      shownLogoFreq = -1;
+                  }
+                  if (tuner.paused) tvSub.setText("Пауза");
+                  else if (seekWait || scanning) tvSub.setText("Шукаю станцію…");
+                  else if (tuner.busy()) tvSub.setText("Налаштування… зараз " + Station.fmt(tuner.freq) + "  →  " + Station.fmt(cur));
+                  else if (!tuner.ps.isEmpty() && cur == tuner.freq) tvSub.setText("RDS: " + tuner.ps);
+                  else tvSub.setText("FM · МГц");
+                  if (shownLogoFreq != cur && !tuner.paused) {
+                      shownLogoFreq = cur;
+                      Station s = store.get(cur);
+                      Logos.load(this, "m" + cur, name, aliasFor(cur), s != null ? s.logo : "", ivLogo);
+                  }
+                  Station s = store.get(cur);
+                  boolean fav = s != null && s.fav;
+                  tvStar.setText(fav ? "★" : "☆");
+                  tvStar.setTextColor(fav ? ACC : DIM);
+              }
+
+              void tuneTo(int f) {
+                  f = Math.max(FMIN, Math.min(FMAX, f));
+                  seekWait = false;
+                  cur = f;
+                  updateUi();
+                  tuner.tune(this, f, MainActivity.class);
+              }
+
+              void toggleFav() {
+                  if (cur <= 0) return;
+                  Station s = store.getOrCreate(cur);
+                  s.fav = !s.fav;
+                  if (s.fav && s.name.isEmpty()) s.name = nameFor(cur);
+                  store.save();
+                  updateUi();
+                  refreshLists();
+              }
+
+              // ================= Вкладки списків =================
+
+              View buildFavTab() {
+                  ScrollView sv = new ScrollView(this);
+                  favList = new LinearLayout(this);
+                  favList.setOrientation(LinearLayout.VERTICAL);
+                  sv.addView(favList);
+                  return sv;
+              }
+
+              View buildAllTab() {
+                  LinearLayout col = new LinearLayout(this);
+                  col.setOrientation(LinearLayout.VERTICAL);
+                  Glyph b = new Glyph(6, "Сканувати діапазон", 19);
+                  b.setOnClickListener(v -> startScan());
+                  Glyph b2 = new Glyph(-1, "Оновити логотипи", 19);
+                  b2.setOnClickListener(v -> {
+                      Logos.clearCache(this);
+                      shownLogoFreq = -1;
+                      updateUi();
+                      refreshLists();
+                      toastMsg("Шукаю логотипи заново…");
+                  });
+                  LinearLayout brow = new LinearLayout(this);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(60), 1);
+                  lp.setMargins(dp(4), 0, dp(4), dp(4));
+                  brow.addView(b, lp);
+                  brow.addView(b2, lp);
+                  col.addView(brow, new LinearLayout.LayoutParams(-1, -2));
+                  tvScan = tv("", 15, DIM, false);
+                  tvScan.setPadding(dp(8), 0, dp(8), dp(4));
+                  col.addView(tvScan);
+                  ScrollView sv = new ScrollView(this);
+                  allList = new LinearLayout(this);
+                  allList.setOrientation(LinearLayout.VERTICAL);
+                  sv.addView(allList);
+                  col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+                  return col;
+              }
+
+              void showTab(int i) {
+                  curTab = i;
+                  for (int k = 0; k < 3; k++) {
+                      tabs[k].setVisibility(k == i ? View.VISIBLE : View.GONE);
+                      if (tabBtns[k] != null) {
+                          tabBtns[k].sel = k == i;
+                          tabBtns[k].invalidate();
+                      }
+                  }
+                  if (backBar != null) backBar.setVisibility(i == 0 ? View.GONE : View.VISIBLE);
+                  refreshLists();
+              }
+
+              void refreshLists() {
+                  if (favList == null || allList == null) return;
+                  favList.removeAllViews();
+                  int n = 0;
+                  for (Station s : store.known.values()) {
+                      if (s.fav) {
+                          favList.addView(rowView(s.f, true));
+                          n++;
+                      }
+                  }
+                  if (n == 0) {
+                      TextView t = tv("Обраних поки немає.\nДодай станцію кнопкою «В обрані» або зірочкою у вкладці «Станції».", 18, DIM, false);
+                      t.setPadding(dp(16), dp(24), dp(16), dp(16));
+                      favList.addView(t);
+                  }
+                  allList.removeAllViews();
+                  int found = 0;
+                  for (Station s : store.known.values()) {
+                      allList.addView(rowView(s.f, false));
+                      found++;
+                  }
+                  if (found == 0) {
+                      TextView t = tv("Знайдених станцій ще немає. Натисни «Сканувати діапазон».", 16, DIM, false);
+                      t.setPadding(dp(16), dp(8), dp(16), dp(8));
+                      allList.addView(t);
+                  }
+                  TextView h = tv("Довідник: Львів", 16, ACC, true);
+                  h.setPadding(dp(10), dp(14), dp(10), dp(4));
+                  allList.addView(h);
+                  for (Object[] e : Lviv.LIST) {
+                      int f = (Integer) e[0];
+                      if (store.get(f) == null) allList.addView(rowView(f, false));
+                  }
+              }
+
+              View rowView(final int f, final boolean inFav) {
+                  final Station s = store.get(f);
+                  String name = nameFor(f);
+                  LinearLayout r = new LinearLayout(this);
+                  r.setGravity(Gravity.CENTER_VERTICAL);
+                  r.setBackground(card(16));
+                  r.setPadding(dp(10), dp(8), dp(10), dp(8));
+                  ImageView iv = new ImageView(this);
+                  iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                  r.addView(iv, new LinearLayout.LayoutParams(dp(60), dp(60)));
+                  Logos.load(this, "r" + f + (inFav ? "f" : "a"), name, aliasFor(f), s != null ? s.logo : "", iv);
+                  LinearLayout t = new LinearLayout(this);
+                  t.setOrientation(LinearLayout.VERTICAL);
+                  t.setPadding(dp(12), 0, dp(8), 0);
+                  t.addView(tv(name, 21, TXT, true));
+                  int li = Lviv.match(f);
+                  t.addView(tv(s != null ? "Знайдена станція" : (li >= 0 ? "Довідник Львова" : ""), 13, DIM, false));
+                  r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+                  r.addView(tv(Station.fmt(f), 26, ACC, true));
+                  final TextView star = tv(s != null && s.fav ? "★" : "☆", 34, s != null && s.fav ? ACC : DIM, false);
+                  star.setPadding(dp(14), 0, dp(6), 0);
+                  star.setOnClickListener(v -> {
+                      Station st = store.getOrCreate(f);
+                      st.fav = !st.fav;
+                      if (st.name.isEmpty()) st.name = nameFor(f);
+                      store.save();
+                      updateUi();
+                      refreshLists();
+                  });
+                  r.addView(star);
+                  r.setOnClickListener(v -> {
+                      tuneTo(f);
+                      showTab(0);
+                  });
+                  r.setOnLongClickListener(v -> {
+                      editDialog(f);
+                      return true;
+                  });
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                  lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                  r.setLayoutParams(lp);
+                  return r;
+              }
+
+              void editDialog(final int f) {
+                  final Station s = store.getOrCreate(f);
+                  LinearLayout box = new LinearLayout(this);
+                  box.setOrientation(LinearLayout.VERTICAL);
+                  box.setPadding(dp(20), dp(10), dp(20), dp(0));
+                  final EditText en = new EditText(this);
+                  en.setHint("Назва станції");
+                  en.setText(s.name.isEmpty() ? nameFor(f) : s.name);
+                  final EditText ea = new EditText(this);
+                  ea.setHint("Назва для пошуку логотипа (латиницею, необов'язково)");
+                  ea.setText(s.alias);
+                  final EditText eu = new EditText(this);
+                  eu.setHint("Посилання на логотип (необов'язково)");
+                  eu.setText(s.logo);
+                  box.addView(en);
+                  box.addView(ea);
+                  box.addView(eu);
+                  android.widget.Button pk = new android.widget.Button(this);
+                  pk.setText("Вибрати картинку з пам'яті");
+                  pk.setAllCaps(false);
+                  pk.setOnClickListener(v -> imageBrowser(android.os.Environment.getExternalStorageDirectory(), eu));
+                  box.addView(pk);
+                  new AlertDialog.Builder(this)
+                          .setTitle("Станція " + Station.fmt(f) + " МГц")
+                          .setView(box)
+                          .setPositiveButton("Зберегти", (d, w) -> {
+                              s.name = en.getText().toString().trim();
+                              s.alias = ea.getText().toString().trim();
+                              s.logo = eu.getText().toString().trim();
+                              store.save();
+                              shownLogoFreq = -1;
+                              updateUi();
+                              refreshLists();
+                          })
+                          .setNegativeButton("Видалити", (d, w) -> {
+                              store.remove(f);
+                              updateUi();
+                              refreshLists();
+                          })
+                          .setNeutralButton("Скасувати", null)
+                          .show();
+              }
+
+              void imageBrowser(final java.io.File cur, final EditText target) {
+                  java.io.File[] fs = cur.listFiles();
+                  final java.util.List<java.io.File> items = new java.util.ArrayList<java.io.File>();
+                  final java.util.List<String> names = new java.util.ArrayList<String>();
+                  if (cur.getParentFile() != null) {
+                      items.add(cur.getParentFile());
+                      names.add("⬆  ..");
+                  }
+                  if (fs != null) {
+                      java.util.Arrays.sort(fs);
+                      for (java.io.File x : fs) {
+                          if (x.isDirectory() && !x.getName().startsWith(".")) {
+                              items.add(x);
+                              names.add("📁  " + x.getName());
+                          }
+                      }
+                      for (java.io.File x : fs) {
+                          String n = x.getName().toLowerCase();
+                          if (x.isFile() && (n.endsWith(".png") || n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".webp") || n.endsWith(".bmp") || n.endsWith(".gif"))) {
+                              items.add(x);
+                              names.add("🖼  " + x.getName());
+                          }
+                      }
+                  }
+                  new AlertDialog.Builder(this).setTitle(cur.getAbsolutePath())
+                          .setItems(names.toArray(new String[0]), (d, i) -> {
+                              java.io.File x = items.get(i);
+                              if (x.isDirectory()) imageBrowser(x, target);
+                              else target.setText(x.getAbsolutePath());
+                          }).setNegativeButton("Закрити", null).show();
+              }
+
+              // ================= Сканування =================
+
+              void startScan() {
+                  if (scanning) {
+                      scanStop = true;
+                      return;
+                  }
+                  if (!tuner.haveState && tuner.freq == 0) {
+                      Toast.makeText(this, "Тюнер ще не відповідає. Зачекай, поки радіо ввімкнеться.", Toast.LENGTH_LONG).show();
+                      return;
+                  }
+                  scanning = true;
+                  scanStop = false;
+                  btnScan.set(7, "Зупинити пошук", false);
+                  updateUi();
+                  showTab(2);
+                  new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          int found = 0;
+                          try {
+                              tuner.tune(MainActivity.this, FMIN, MainActivity.class);
+                              Thread.sleep(500);
+                              long tw = System.currentTimeMillis();
+                              while (tuner.busy() && System.currentTimeMillis() - tw < 40000) Thread.sleep(100);
+                              Thread.sleep(2000);
+                              int last = 0;
+                              for (int n = 0; n < 80 && !scanStop; n++) {
+                                  tuner.next();
+                                  long t0 = System.currentTimeMillis();
+                                  boolean seen = false;
+                                  while (System.currentTimeMillis() - t0 < 12000) {
+                                      Thread.sleep(60);
+                                      if (tuner.seeking) seen = true;
+                                      else if (seen) break;
+                                      else if (System.currentTimeMillis() - t0 > 2500) break;
+                                  }
+                                  Thread.sleep(300);
+                                  int f = tuner.freq;
+                                  if (f < FMIN || f > FMAX) break;
+                                  if (last != 0 && f <= last) break;
+                                  last = f;
+                                  found++;
+                                  final String msg = "Знайдено: " + found + ", зараз " + Station.fmt(f) + " МГц";
+                                  runOnUiThread(() -> tvScan.setText(msg));
+                                  Thread.sleep(2800);
+                                  String ps = tuner.ps;
+                                  Station s = store.getOrCreate(f);
+                                  if (s.name.isEmpty()) {
+                                      if (!ps.isEmpty()) s.name = ps;
+                                      else {
+                                          int i = Lviv.match(f);
+                                          if (i >= 0) s.name = (String) Lviv.LIST[i][1];
+                                      }
+                                  }
+                                  store.save();
+                              }
+                          } catch (Throwable ignored) {
+                          }
+                          scanning = false;
+                          final int total = found;
+                          runOnUiThread(() -> {
+                              btnScan.set(6, "Знайти", false);
+                              tvScan.setText("Готово. Знайдено станцій: " + total);
+                              if (tuner.freq >= FMIN && tuner.freq <= FMAX) cur = tuner.freq;
+                              refreshLists();
+                              updateUi();
+                          });
+                      }
+                  }).start();
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/radioapp/Station.java <<'EOF'
+          package com.example.radioapp;
+
+          final class Station {
+              int f;              // частота в одиницях 10 кГц (9030 = 90,30 МГц)
+              String name = "";
+              String alias = "";  // назва для пошуку логотипа
+              String logo = "";   // власний URL логотипа
+              boolean fav;
+
+              Station(int f) {
+                  this.f = f;
+              }
+
+              static String fmt(int f) {
+                  if (f % 10 == 0) return (f / 100) + "." + ((f % 100) / 10);
+                  return (f / 100) + "." + String.format(java.util.Locale.US, "%02d", f % 100);
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/radioapp/Lviv.java <<'EOF'
+          package com.example.radioapp;
+
+          /** Довідник FM-станцій Львова (з відкритих джерел; сигнал RDS має пріоритет над назвою звідси). */
+          final class Lviv {
+              private Lviv() {
+              }
+
+              // частота (10 кГц), назва, назва для пошуку логотипа
+              static final Object[][] LIST = {
+                  {8820, "Перше", "Перше радіо"},
+                  {8860, "Радіо НВ", "Radio NV"},
+                  {8910, "Radio ROKS", "Radio ROKS"},
+                  {8970, "ФМ Галичина", "FM Galychyna"},
+                  {9040, "Шлягер FM", "Shlyager FM"},
+                  {9110, "Kiss FM", "Kiss FM Ukraine"},
+                  {9150, "Мелодія FM", "Melodia FM"},
+                  {9190, "Радіо П'ятниця", "Radio Pyatnytsya"},
+                  {9240, "Армія FM", "Army FM"},
+                  {9330, "Relax", "Radio Relax"},
+                  {9530, "Перець FM", "Perets FM"},
+                  {9700, "Ностальжі", "Nostalgie"},
+                  {10080, "Львівська хвиля", "Lvivska Khvylia"},
+                  {10130, "Країна FM", "Krayina FM"},
+                  {10170, "Хіт FM", "Hit FM"},
+                  {10210, "Радіо Максимум", "Radio Maximum"},
+                  {10250, "Ретро FM", "Retro FM"},
+                  {10330, "Українське радіо", "Ukrainske Radio"},
+                  {10390, "Радіо Культура", "Radio Kultura"},
+                  {10430, "Дуже радіо", "Duzhe Radio"},
+                  {10470, "Люкс FM", "Lux FM"},
+                  {10540, "Авторадіо", "Avtoradio Ukraine"},
+                  {10600, "Наше радіо", "Nashe Radio"},
+                  {10670, "Радіо Незалежність", "Radio Nezalezhnist"},
+                  {10720, "Вголос", "Vgolos"},
+              };
+
+              static int match(int f) {
+                  for (int i = 0; i < LIST.length; i++) {
+                      if (Math.abs(((Integer) LIST[i][0]) - f) <= 5) return i;
+                  }
+                  return -1;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/radioapp/Store.java <<'EOF'
+          package com.example.radioapp;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          import java.util.TreeMap;
+
+          /** Постійне сховище: список станцій і остання станція. Пишеться синхронно (commit), щоб пережити відключення живлення. */
+          final class Store {
+              private final SharedPreferences sp;
+              final TreeMap<Integer, Station> known = new TreeMap<Integer, Station>();
+
+              Store(Context c) {
+                  sp = c.getSharedPreferences("radio", Context.MODE_PRIVATE);
+                  try {
+                      JSONArray a = new JSONArray(sp.getString("st", "[]"));
+                      for (int i = 0; i < a.length(); i++) {
+                          JSONObject o = a.getJSONObject(i);
+                          Station s = new Station(o.getInt("f"));
+                          s.name = o.optString("n", "");
+                          s.alias = o.optString("a", "");
+                          s.logo = o.optString("u", "");
+                          s.fav = o.optBoolean("v", false);
+                          known.put(s.f, s);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              synchronized void save() {
+                  try {
+                      JSONArray a = new JSONArray();
+                      for (Station s : known.values()) {
+                          JSONObject o = new JSONObject();
+                          o.put("f", s.f);
+                          o.put("n", s.name);
+                          o.put("a", s.alias);
+                          o.put("u", s.logo);
+                          o.put("v", s.fav);
+                          a.put(o);
+                      }
+                      sp.edit().putString("st", a.toString()).commit();
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              synchronized Station get(int f) {
+                  return known.get(f);
+              }
+
+              synchronized Station getOrCreate(int f) {
+                  Station s = known.get(f);
+                  if (s == null) {
+                      s = new Station(f);
+                      known.put(f, s);
+                  }
+                  return s;
+              }
+
+              synchronized void remove(int f) {
+                  known.remove(f);
+                  save();
+              }
+
+              int last() {
+                  return sp.getInt("last", 0);
+              }
+
+              void setLast(int f) {
+                  sp.edit().putInt("last", f).commit();
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/radioapp/Tuner.java <<'EOF'
+          package com.example.radioapp;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.Message;
+
+          import java.lang.reflect.Method;
+
+          /** Зв'язок із тюнером магнітоли (TWUtil через reflection) і керування штатним радіо. */
+          final class Tuner {
+              interface Listener {
+                  void onState();
+              }
+
+              static final int[] IDS = {0x401, 0x402, 0x404, 0x405, 0x406, 0x9e00, 0x9e11};
+              /** Режим зв'язку як у NavRadio: TWUtil(1) і 12 повідомлень. Режим 1 - старий (без номера модуля). */
+              static final int[] IDS12 = {0x109, 0x10a, 0x201, 0x203, 0x301, 0x302, 0x401, 0x402, 0x404, 0x405, 0x406, 0x9e00};
+              int tmode = 0;
+              private boolean modeTried = true;
+              private String hname = "radio";
+
+              private Object util;
+              private Class<?> cls;
+              private Method wr, wr2;
+              private boolean inited;
+              // підбір команди прямої установки частоти: -2 невідомо, 0..4 робочий варіант, 99 не працює
+              int dv = -2;
+              SharedPreferences tp;
+              volatile boolean paused, quiet;
+              private final StringBuilder logb = new StringBuilder();
+              private int lastLogF = -1, lastLogFl = -1;
+
+              synchronized void log(String s) {
+                  logb.append(new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date())).append(' ').append(s).append('\n');
+                  if (logb.length() > 20000) logb.delete(0, logb.length() - 15000);
+              }
+
+              synchronized String getLog() {
+                  return logb.toString();
+              }
+
+              String method() {
+                  return dv == -2 ? "ще не визначено" : dv == 99 ? "пряма команда не працює, лише кроки" : "варіант " + dv;
+              }
+
+              void resetProbe() {
+                  dv = -2;
+                  if (tp != null) tp.edit().remove("dv").apply();
+                  log("підбір скинуто");
+              }
+
+              static String hex(byte[] b) {
+                  StringBuilder sb = new StringBuilder();
+                  for (int i = 0; i < b.length && i < 24; i++) sb.append(String.format("%02x ", b[i] & 0xff));
+                  return sb.toString();
+              }
+              private final Listener listener;
+              private final Handler h;
+
+              volatile int freq, flags, b1;
+              volatile String ps = "";
+              volatile boolean seeking, haveState;
+              volatile long lastMsg;
+              String error = "";
+
+              Tuner(Listener l) {
+                  listener = l;
+                  h = new Handler(Looper.getMainLooper(), new Handler.Callback() {
+                      @Override
+                      public boolean handleMessage(Message m) {
+                          onMsg(m);
+                          return true;
+                      }
+                  });
+              }
+
+              boolean start() {
+                  return start(tmode);
+              }
+
+              boolean start(int mode) {
+                  try {
+                      tmode = mode;
+                      cls = Class.forName("android.tw.john.TWUtil");
+                      int[] src = IDS;
+                      hname = "twradio";
+                      if (mode == 0) {
+                          try {
+                              util = cls.getConstructor(int.class).newInstance(1);
+                              src = IDS12;
+                              hname = "radio";
+                          } catch (Throwable e1) {
+                              util = cls.getConstructor().newInstance();
+                          }
+                      } else {
+                          util = cls.getConstructor().newInstance();
+                      }
+                      log("зв'язок: режим " + mode);
+                      short[] ids = new short[src.length];
+                      for (int i = 0; i < ids.length; i++) ids[i] = (short) src[i];
+                      Object r = cls.getMethod("open", short[].class).invoke(util, (Object) ids);
+                      cls.getMethod("start").invoke(util);
+                      cls.getMethod("addHandler", String.class, Handler.class).invoke(util, hname, h);
+                      wr = cls.getMethod("write", int.class, int.class, int.class);
+                      try { wr2 = cls.getMethod("write", int.class, int.class); } catch (Throwable ignored) { wr2 = null; }
+                      error = "";
+                      return r != null;
+                  } catch (Throwable t) {
+                      error = String.valueOf(t.getCause() != null ? t.getCause() : t);
+                      return false;
+                  }
+              }
+
+              void stop() {
+                  try {
+                      if (util != null) {
+                          try { cls.getMethod("removeHandler", String.class).invoke(util, hname); } catch (Throwable ignored) { }
+                          try { cls.getMethod("stop").invoke(util); } catch (Throwable ignored) { }
+                          try { cls.getMethod("close").invoke(util); } catch (Throwable ignored) { }
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  util = null;
+              }
+
+              private void onMsg(Message m) {
+                  if (m.what == 0x401 && !(m.obj instanceof byte[])) {
+                      if (m.arg1 == 0) {
+                          flags = m.arg2;
+                          seeking = (flags & 0x40) != 0;
+                      } else if (m.arg1 == 2 && m.arg2 > 0) {
+                          if (m.arg2 != lastLogF) {
+                              lastLogF = m.arg2;
+                              log("RX freq=" + m.arg2 + " ps=" + m.obj);
+                          }
+                          freq = m.arg2;
+                          if (m.obj instanceof String) {
+                              String s = ((String) m.obj).trim();
+                              ps = s.length() > 2 && s.endsWith("FM") && s.length() > 6 ? s.substring(0, s.length() - 2).trim() : s;
+                          }
+                          if (!haveState && tp != null) tp.edit().putInt("tmode", tmode).apply();
+                          haveState = true;
+                          lastMsg = System.currentTimeMillis();
+                          if (listener != null) listener.onState();
+                      }
+                      return;
+                  }
+                  if (m.what != 0x401 || !(m.obj instanceof byte[])) {
+                      log("RX 0x" + Integer.toHexString(m.what) + " a1=" + m.arg1 + " a2=" + m.arg2 + " " + (m.obj instanceof byte[] ? hex((byte[]) m.obj) : String.valueOf(m.obj)));
+                      return;
+                  }
+                  byte[] b = (byte[]) m.obj;
+                  if (b.length < 13) {
+                      log("RX 0x401 коротке: " + hex(b));
+                      return;
+                  }
+                  int f = ((b[2] & 0xff) << 8) | (b[3] & 0xff);
+                  flags = b[0] & 0xff;
+                  b1 = b[1] & 0xff;
+                  seeking = (flags & 0x40) != 0;
+                  StringBuilder sb = new StringBuilder();
+                  boolean ok = true;
+                  for (int i = 5; i < 13; i++) {
+                      int c = b[i] & 0xff;
+                      if (c == 0) continue;
+                      if (c < 32 || c > 126) {
+                          ok = false;
+                          break;
+                      }
+                      sb.append((char) c);
+                  }
+                  ps = ok ? sb.toString().trim() : "";
+                  if (f != lastLogF || flags != lastLogFl) {
+                      lastLogF = f;
+                      lastLogFl = flags;
+                      log("RX freq=" + f + " flags=0x" + Integer.toHexString(flags) + (seeking ? " ПОШУК" : "") + " ps=" + ps);
+                  }
+                  freq = f;
+                  if (!haveState && tp != null) tp.edit().putInt("tmode", tmode).apply();
+                  haveState = true;
+                  lastMsg = System.currentTimeMillis();
+                  if (listener != null) listener.onState();
+              }
+
+              int write(int what, int a1, int a2) {
+                  try {
+                      if (wr == null) return -1;
+                      Object r = wr.invoke(util, what, a1, a2);
+                      if (!quiet) log("TX 0x" + Integer.toHexString(what) + " " + a1 + " " + a2);
+                      return r instanceof Integer ? (Integer) r : 0;
+                  } catch (Throwable t) {
+                      return -2;
+                  }
+              }
+
+              int write2(int what, int a1) {
+                  try {
+                      if (wr2 == null) return -1;
+                      Object r = wr2.invoke(util, what, a1);
+                      if (!quiet) log("TX 0x" + Integer.toHexString(what) + " " + a1);
+                      return r instanceof Integer ? (Integer) r : 0;
+                  } catch (Throwable t) {
+                      return -2;
+                  }
+              }
+
+              /** Те, що штатне радіо робить у onResume: вмикає режим радіо й просить поточний стан. */
+              void initRadio() {
+                  if (tmode == 0) {
+                      write2(0x109, 255);
+                      write2(0x10a, 255);
+                      write(0x10a, 255, 1);
+                      write2(0x112, 255);
+                      write(0x10a, 255, 0);
+                      write2(0x301, 255);
+                      write2(0x406, 0);
+                      write2(0x401, 255);
+                      write2(0x404, 255);
+                      write2(0x405, 255);
+                      write2(0x203, 255);
+                      write(0x301, 192, 1);
+                  }
+                  write2(0x9e00, 1);
+                  write(0x9e11, 192, 1);
+                  write2(0x406, 0);
+                  write2(0x401, 255);
+                  write2(0x404, 255);
+                  inited = true;
+              }
+
+              void switchMode() {
+                  int m = 1 - tmode;
+                  stop();
+                  log("перемикаю режим зв'язку на " + m);
+                  start(m);
+                  initRadio();
+              }
+
+              private Context host;
+              private Class<?> front;
+              private boolean waking;
+              volatile boolean stepping;
+              private volatile int tgt;
+              private int lastFreq, lastSentFrom, nearSends, stuck;
+              private long lastMoveAt, lastSendAt;
+
+              void setHost(Context c, Class<?> f) {
+                  host = c;
+                  front = f;
+                  if (tp == null) {
+                      tp = c.getSharedPreferences("tuner", Context.MODE_PRIVATE);
+                      dv = tp.getInt("dv", -2);
+                      tmode = 0;
+                      tp.edit().remove("tmode").remove("dv").apply();
+                  }
+              }
+
+              /** Виконує дію, коли тюнер відповідає; якщо ні — тихо запускає штатне радіо (один раз), щоб воно «розбудило» тюнер. */
+              void ensure(final Runnable then) {
+                  if (haveState) {
+                      then.run();
+                      return;
+                  }
+                  initRadio();
+                  h.postDelayed(new Runnable() {
+                      @Override
+                      public void run() {
+                          if (!haveState) initRadio();
+                          h.postDelayed(new Runnable() {
+                              @Override
+                              public void run() {
+                                  if (!haveState && !modeTried) {
+                                      modeTried = true;
+                                      switchMode();
+                                      h.postDelayed(new Runnable() {
+                                          @Override
+                                          public void run() {
+                                              if (!haveState && !waking && host != null) {
+                                                  waking = true;
+                                                  toast("Тюнер не відповідає. Відкрий штатне радіо один раз і повернись.");
+                                              }
+                                              then.run();
+                                          }
+                                      }, 2200);
+                                      return;
+                                  }
+                                  if (!haveState && !waking && host != null) {
+                                      waking = true;
+                                      toast("Тюнер не відповідає. Відкрий штатне радіо один раз і повернись.");
+                                  }
+                                  then.run();
+                              }
+                          }, 1200);
+                      }
+                  }, 1000);
+              }
+
+              private void toast(String t) {
+                  try {
+                      android.widget.Toast.makeText(host, t, android.widget.Toast.LENGTH_LONG).show();
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              volatile boolean directPending;
+
+              boolean busy() {
+                  return stepping || directPending;
+              }
+
+              void cancelTune() {
+                  stepping = false;
+                  directPending = false;
+                  h.removeCallbacks(stepper);
+                  h.removeCallbacks(directCheck);
+              }
+
+              private void notifyState() {
+                  if (listener != null) listener.onState();
+              }
+
+              void next() { cancelTune(); ensure(new Runnable() { public void run() { write(0x401, 1, 0); } }); }
+              void prev() { cancelTune(); ensure(new Runnable() { public void run() { write(0x401, 1, 1); } }); }
+              void stepUp() { cancelTune(); ensure(new Runnable() { public void run() { write(0x401, 2, 0); } }); }
+              void stepDown() { cancelTune(); ensure(new Runnable() { public void run() { write(0x401, 2, 1); } }); }
+
+              private int probeIdx, probeTries, directStart;
+
+              private void sendVariant(int v, int f) {
+                  switch (v) {
+                      case 0: write(0x402, 255, f); break;
+                      case 1: write(0x402, 0, f); break;
+                      case 2: write2(0x402, f); break;
+                      case 3: write(0x401, 3, f); break;
+                      default:
+                          if (host != null) launchStock(host, f, front);
+                  }
+              }
+
+              private int lastChk;
+              private long lastProgress, sendT;
+              private boolean slewing;
+
+              private void sendProbe() {
+                  directStart = freq;
+                  lastChk = freq;
+                  sendT = System.currentTimeMillis();
+                  lastProgress = sendT;
+                  slewing = false;
+                  log("налаштування на " + tgt + ", варіант " + probeIdx);
+                  sendVariant(probeIdx, tgt);
+                  h.postDelayed(directCheck, 900);
+              }
+
+              private final Runnable directCheck = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (!directPending) return;
+                      if (Math.abs(tgt - freq) <= 1) {
+                          directPending = false;
+                          log("досягнуто " + freq);
+                          notifyState();
+                          return;
+                      }
+                      if (++probeTries < 3) {
+                          write(0x402, 255, tgt);
+                          h.postDelayed(directCheck, 700);
+                          return;
+                      }
+                      directPending = false;
+                      log("пряма команда не спрацювала");
+                      notifyState();
+                      toast("Помилка: тюнер не прийняв команду зміни частоти (0x402 255 " + tgt + ").");
+                  }
+              };
+
+              void pause() {
+                  cancelTune();
+                  paused = true;
+                  if (tmode == 0) write(0x301, 192, 0);
+                  write2(0x9e00, 129);
+                  write(0x9e11, 192, 129);
+                  haveState = false;
+                  inited = false;
+                  log("ПАУЗА");
+                  notifyState();
+              }
+
+              void resume() {
+                  paused = false;
+                  inited = false;
+                  initRadio();
+                  log("ГРАТИ");
+              }
+
+              private void startStepping() {
+                  if (stepping) return;
+                  stepping = true;
+                  lastFreq = freq;
+                  lastSentFrom = -1;
+                  nearSends = 0;
+                  lastMoveAt = System.currentTimeMillis();
+                  h.post(stepper);
+              }
+
+              /** Налаштування на частоту (одиниці 10 кГц) кроками ±0.05 МГц — без відкриття штатного радіо. */
+              void tune(final Context c, final int f10k, final Class<?> fr) {
+                  host = c;
+                  front = fr;
+                  ensure(new Runnable() {
+                      @Override
+                      public void run() {
+                          if (f10k <= 0) return;
+                          cancelTune();
+                          paused = false;
+                          tgt = f10k;
+                          directPending = true;
+                          probeTries = 0;
+                          write(0x402, 255, tgt);
+                          h.postDelayed(directCheck, 700);
+                      }
+                  });
+              }
+
+              private final Runnable stepper = new Runnable() {
+                  @Override
+                  public void run() {
+                      long now = System.currentTimeMillis();
+                      int diff = tgt - freq;
+                      int ad = Math.abs(diff);
+                      if (ad <= 2 || (ad <= 5 && nearSends >= 2)) {
+                          stepping = false;
+                          notifyState();
+                          return;
+                      }
+                      if (freq != lastFreq) {
+                          lastFreq = freq;
+                          lastMoveAt = now;
+                          stuck = 0;
+                      }
+                      if (now - lastMoveAt > 2500) {
+                          if (stuck++ < 1) {
+                              initRadio();
+                              lastMoveAt = now;
+                          } else {
+                              stepping = false;
+                              stuck = 0;
+                              notifyState();
+                              toast("Тюнер не реагує на кроки.");
+                              return;
+                          }
+                      }
+                      boolean far = ad > 15;
+                      if (far || freq != lastSentFrom || now - lastSendAt > 400) {
+                          quiet = true;
+                          write(0x401, 2, diff > 0 ? 0 : 1);
+                          quiet = false;
+                          lastSentFrom = freq;
+                          lastSendAt = now;
+                          if (ad <= 5) nearSends++;
+                      }
+                      h.postDelayed(this, far ? 30 : 60);
+                  }
+              };
+
+              void launchStock(Context c, int f10k, Class<?> front) {
+                  try {
+                      Intent in = new Intent();
+                      in.setClassName("com.tw.radio", "com.tw.radio.RadioActivity");
+                      in.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      if (f10k > 0) in.putExtra("frequency", f10k / 10f);
+                      c.startActivity(in);
+                  } catch (Throwable t) {
+                      error = String.valueOf(t);
+                  }
+                  final Context cc = c;
+                  final Class<?> fr = front;
+                  h.postDelayed(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              Intent b = new Intent(cc, fr);
+                              b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                              cc.startActivity(b);
+                          } catch (Throwable ignored) {
+                          }
+                      }
+                  }, 700);
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/radioapp/Logos.java <<'EOF'
+          package com.example.radioapp;
+
+          import android.content.Context;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.Typeface;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.widget.ImageView;
+
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          import java.io.ByteArrayOutputStream;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.net.URLEncoder;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          /** Логотипи станцій: кеш на диску, пошук в radio-browser.info, запасний варіант — кольорова літера. */
+          final class Logos {
+              private Logos() {
+              }
+
+              private static final ExecutorService EX = Executors.newSingleThreadExecutor();
+              private static final ExecutorService FAST = Executors.newSingleThreadExecutor();
+              private static final android.util.LruCache<String, Bitmap> MEM = new android.util.LruCache<String, Bitmap>(48);
+              private static final Handler UI = new Handler(Looper.getMainLooper());
+              private static final String[] HOSTS = {
+                  "https://de1.api.radio-browser.info", "https://at1.api.radio-browser.info", "https://nl1.api.radio-browser.info"
+              };
+
+              static Bitmap letter(String name, int size) {
+                  Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                  Canvas c = new Canvas(b);
+                  Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  int h = Math.abs((name == null ? "" : name).hashCode());
+                  int[] cols = {0xFF1565C0, 0xFF00838F, 0xFF2E7D32, 0xFFAD1457, 0xFF6A1B9A, 0xFFEF6C00, 0xFF37474F, 0xFFC62828};
+                  p.setColor(cols[h % cols.length]);
+                  c.drawCircle(size / 2f, size / 2f, size / 2f, p);
+                  p.setColor(0xFFFFFFFF);
+                  p.setTextAlign(Paint.Align.CENTER);
+                  p.setTypeface(Typeface.DEFAULT_BOLD);
+                  p.setTextSize(size * 0.5f);
+                  String t = (name == null || name.trim().isEmpty()) ? "FM" : name.trim().substring(0, 1).toUpperCase();
+                  c.drawText(t, size / 2f, size / 2f + size * 0.18f, p);
+                  return b;
+              }
+
+              static volatile boolean netFail;
+
+              static void clearCache(Context ctx) {
+                  File[] fs = new File(ctx.getCacheDir(), "logos").listFiles();
+                  if (fs != null) for (File f : fs) f.delete();
+              }
+
+              static void load(final Context ctx, final String key, final String display, final String query, final String url, final ImageView iv) {
+                  iv.setTag(key);
+                  final String q = (query == null || query.trim().isEmpty()) ? display : query;
+                  boolean valid = !((url == null || url.isEmpty()) && (q == null || q.trim().isEmpty()));
+                  final String id = valid ? Integer.toHexString((q + "|" + url).hashCode()) : "";
+                  Bitmap hit = valid ? MEM.get(id) : null;
+                  boolean cached = hit != null || (valid && (new File(new File(ctx.getCacheDir(), "logos"), id + ".png").exists()
+                          || (url != null && url.startsWith("/"))));
+                  iv.setImageBitmap(hit != null ? hit : letter(display, 128));
+                  if (key.startsWith("m") && !cached) new File(android.os.Environment.getExternalStorageDirectory(), "fordradio_logo.png").delete();
+                  if (!valid) return;
+                  (cached ? FAST : EX).execute(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              File dir = new File(ctx.getCacheDir(), "logos");
+                              dir.mkdirs();
+                              File f = new File(dir, id + ".png");
+                              File none = new File(dir, id + ".none");
+                              Bitmap bm = null;
+                              if (url != null && url.startsWith("/")) {
+                                  bm = BitmapFactory.decodeFile(url);
+                              } else if (f.exists()) {
+                                  bm = BitmapFactory.decodeFile(f.getAbsolutePath());
+                              } else if (!(none.exists() && System.currentTimeMillis() - none.lastModified() < 6 * 3600 * 1000L)) {
+                                  netFail = false;
+                                  String u = url;
+                                  if (u == null || u.isEmpty()) u = lookup(q);
+                                  if (u != null && !u.isEmpty()) {
+                                      byte[] data = download(u);
+                                      if (data != null) bm = BitmapFactory.decodeByteArray(data, 0, data.length);
+                                  }
+                                  if (bm != null) {
+                                      int w = bm.getWidth(), h = bm.getHeight();
+                                      float k = 192f / Math.max(w, h);
+                                      if (k < 1f) bm = Bitmap.createScaledBitmap(bm, Math.max(1, (int) (w * k)), Math.max(1, (int) (h * k)), true);
+                                      FileOutputStream fo = new FileOutputStream(f);
+                                      bm.compress(Bitmap.CompressFormat.PNG, 100, fo);
+                                      fo.close();
+                                  } else if (!netFail) {
+                                      new FileOutputStream(none).close();
+                                      none.setLastModified(System.currentTimeMillis());
+                                  }
+                              }
+                              if (bm == null) return;
+                              final Bitmap fb = bm;
+                              MEM.put(id, fb);
+                              if (key.startsWith("m") && key.equals(iv.getTag())) {
+                                  try {
+                                      File root = android.os.Environment.getExternalStorageDirectory();
+                                      File tmp = new File(root, "fordradio_logo.tmp");
+                                      FileOutputStream so = new FileOutputStream(tmp);
+                                      if (f.exists()) {
+                                          java.io.FileInputStream si = new java.io.FileInputStream(f);
+                                          byte[] bf = new byte[16384];
+                                          int nn;
+                                          while ((nn = si.read(bf)) > 0) so.write(bf, 0, nn);
+                                          si.close();
+                                      } else {
+                                          fb.compress(Bitmap.CompressFormat.PNG, 100, so);
+                                      }
+                                      so.close();
+                                      tmp.renameTo(new File(root, "fordradio_logo.png"));
+                                  } catch (Throwable ignored) {
+                                  }
+                              }
+                              UI.post(new Runnable() {
+                                  @Override
+                                  public void run() {
+                                      if (key.equals(iv.getTag())) iv.setImageBitmap(fb);
+                                  }
+                              });
+                          } catch (Throwable ignored) {
+                          }
+                      }
+                  });
+              }
+
+              private static String lookup(String name) {
+                  java.util.List<String> vs = new java.util.ArrayList<String>();
+                  vs.add(name.trim());
+                  String s2 = name.replaceAll("(?i)\\b(fm|radio|ФМ|радіо|радио)\\b", " ").replaceAll("\\s+", " ").trim();
+                  if (!s2.isEmpty() && !vs.contains(s2)) vs.add(s2);
+                  String w1 = name.trim().split("\\s+")[0];
+                  if (w1.length() > 2 && !vs.contains(w1)) vs.add(w1);
+                  for (String v : vs) {
+                      for (int pass = 0; pass < 2; pass++) {
+                          for (String host : HOSTS) {
+                              try {
+                                  String u = host + "/json/stations/search?hidebroken=true&order=votes&reverse=true&limit=10"
+                                          + (pass == 0 ? "&countrycode=UA" : "") + "&name=" + URLEncoder.encode(v, "UTF-8");
+                                  byte[] d = download(u);
+                                  if (d == null) {
+                                      if (netFail) return null;
+                                      continue;
+                                  }
+                                  JSONArray a = new JSONArray(new String(d, "UTF-8"));
+                                  for (int i = 0; i < a.length(); i++) {
+                                      String fav = a.getJSONObject(i).optString("favicon", "");
+                                      if (!fav.isEmpty() && !fav.toLowerCase().endsWith(".svg")) return fav;
+                                  }
+                                  break;
+                              } catch (Throwable ignored) {
+                              }
+                          }
+                      }
+                  }
+                  return null;
+              }
+
+              private static byte[] download(String u) {
+                  HttpURLConnection c = null;
+                  try {
+                      for (int hop = 0; hop < 4; hop++) {
+                          c = (HttpURLConnection) new URL(u).openConnection();
+                          c.setInstanceFollowRedirects(false);
+                          c.setConnectTimeout(5000);
+                          c.setReadTimeout(8000);
+                          c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 8.1) RadioApp/3.0");
+                          int rc = c.getResponseCode();
+                          if (rc == 301 || rc == 302 || rc == 303 || rc == 307 || rc == 308) {
+                              String loc = c.getHeaderField("Location");
+                              c.disconnect();
+                              if (loc == null) return null;
+                              u = new URL(new URL(u), loc).toString();
+                              continue;
+                          }
+                          break;
+                      }
+                      netFail = false;
+                      if (c.getResponseCode() != 200) return null;
+                      InputStream in = c.getInputStream();
+                      ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                      byte[] buf = new byte[8192];
+                      int n;
+                      while ((n = in.read(buf)) > 0) {
+                          bo.write(buf, 0, n);
+                          if (bo.size() > 600000) return null;
+                      }
+                      return bo.toByteArray();
+                  } catch (Throwable t) {
+                      netFail = true;
+                      return null;
+                  } finally {
+                      if (c != null) c.disconnect();
+                  }
+              }
+          }
+          EOF
+
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#0B1220" android:pathData="M54,4 a50,50 0 1,0 0.01,0 z"/>
+              <path android:fillColor="#22D3EE" android:pathData="M32,46 h44 a4,4 0 0 1 4,4 v24 a4,4 0 0 1 -4,4 h-44 a4,4 0 0 1 -4,-4 v-24 a4,4 0 0 1 4,-4 z"/>
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M40,46 L68,26"/>
+              <path android:fillColor="#0B1220" android:pathData="M44,54 a8,8 0 1,0 0.01,0 z"/>
+              <path android:fillColor="#0B1220" android:pathData="M58,56 h16 v4 h-16 z"/>
+              <path android:fillColor="#0B1220" android:pathData="M58,66 h16 v4 h-16 z"/>
+          </vector>
+          EOF
+
+          cat > app/src/main/java/com/example/radioapp/CrashGuard.java <<'EOF'
+          package com.example.radioapp;
+
+          import android.app.Activity;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+
+          import java.io.PrintWriter;
+          import java.io.StringWriter;
+
+          /** Записує причину збою програми й показує її при наступному запуску, щоб її можна було скопіювати. */
+          final class CrashGuard {
+              private CrashGuard() {
+              }
+
+              static void install(final Context ctx) {
+                  final SharedPreferences sp = ctx.getSharedPreferences("crash", Context.MODE_PRIVATE);
+                  final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+                  Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+                      @Override
+                      public void uncaughtException(Thread t, Throwable e) {
+                          try {
+                              StringWriter sw = new StringWriter();
+                              e.printStackTrace(new PrintWriter(sw));
+                              sp.edit().putString("trace", sw.toString()).commit();
+                          } catch (Throwable ignored) {
+                          }
+                          if (old != null) old.uncaughtException(t, e);
+                      }
+                  });
+              }
+
+              static String take(Context ctx) {
+                  SharedPreferences sp = ctx.getSharedPreferences("crash", Context.MODE_PRIVATE);
+                  String s = sp.getString("trace", null);
+                  if (s != null) sp.edit().remove("trace").commit();
+                  return s;
+              }
+
+              static void show(final Activity a, final String trace) {
+                  LinearLayout col = new LinearLayout(a);
+                  col.setOrientation(LinearLayout.VERTICAL);
+                  col.setBackgroundColor(0xFF101418);
+                  col.setPadding(24, 24, 24, 24);
+                  TextView h = new TextView(a);
+                  h.setText("Попередній запуск завершився збоєм. Натисни «Копіювати» і встав текст у чат, потім запусти програму ще раз.");
+                  h.setTextColor(0xFFFFB74D);
+                  h.setTextSize(16);
+                  col.addView(h);
+                  Button b = new Button(a);
+                  b.setText("Копіювати");
+                  b.setOnClickListener(new View.OnClickListener() {
+                      @Override
+                      public void onClick(View v) {
+                          ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+                          cm.setPrimaryClip(ClipData.newPlainText("crash", trace));
+                      }
+                  });
+                  col.addView(b);
+                  ScrollView sv = new ScrollView(a);
+                  TextView t = new TextView(a);
+                  t.setText(trace);
+                  t.setTextColor(0xFFECEFF1);
+                  t.setTextSize(11);
+                  t.setTextIsSelectable(true);
+                  sv.addView(t);
+                  col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+                  a.setContentView(col);
+              }
+          }
+          EOF
+
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Diagnostika
+          path: app/build/outputs/apk/debug/app-debug.apk
