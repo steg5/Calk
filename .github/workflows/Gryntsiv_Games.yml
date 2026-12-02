@@ -82,8 +82,8 @@ jobs:
                   applicationId "com.example.gryntsivgames"
                   minSdk 23
                   targetSdk 26
-                  versionCode 44
-                  versionName "2.24"
+                  versionCode 45
+                  versionName "2.25"
               }
               signingConfigs {
                   debug {
@@ -558,9 +558,9 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Gryntsiv_Games_v44.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Gryntsiv_Games_v45.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Gryntsiv_Games_v44
-          path: app/build/outputs/apk/debug/Gryntsiv_Games_v44.apk
+          name: Gryntsiv_Games_v45
+          path: app/build/outputs/apk/debug/Gryntsiv_Games_v45.apk
