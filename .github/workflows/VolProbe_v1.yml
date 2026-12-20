@@ -1,0 +1,461 @@
+name: VolProbe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/VolProbe_v1.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Write project
+        run: |
+          mkdir -p app/src/main/java/com/example/volprobe
+          echo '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' | base64 -d > debug.keystore
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = 'VolProbe'
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=false
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.example.volprobe'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.example.volprobe"
+                  minSdk 21
+                  targetSdk 26
+                  versionCode 1
+                  versionName "1.0"
+              }
+              signingConfigs {
+                  debug {
+                      storeFile file("${rootDir}/debug.keystore")
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_1_8
+                  targetCompatibility JavaVersion.VERSION_1_8
+              }
+              lint {
+                  abortOnError false
+                  checkReleaseBuilds false
+              }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+              <application
+                  android:label="Проба гучності"
+                  android:allowBackup="false"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="sensorLandscape"
+                      android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|density">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/example/volprobe/MainActivity.java <<'EOF'
+          package com.example.volprobe;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.content.BroadcastReceiver;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.database.ContentObserver;
+          import android.media.AudioManager;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.Message;
+          import android.provider.Settings;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.lang.reflect.Method;
+
+          public class MainActivity extends Activity {
+              final StringBuilder log = new StringBuilder();
+              TextView out;
+              ScrollView sv;
+              final Handler ui = new Handler(Looper.getMainLooper());
+              Object util;
+              Class<?> cls;
+              Method wr3, wr2;
+              int count = 0;
+              final int[] lastVol = new int[12];
+
+              void L(final String s) {
+                  final String line = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date()) + " " + s + "\n";
+                  ui.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          log.append(line);
+                          if (log.length() > 60000) log.delete(0, log.length() - 50000);
+                          out.setText(log.toString());
+                          sv.post(new Runnable() {
+                              @Override
+                              public void run() {
+                                  sv.fullScroll(View.FOCUS_DOWN);
+                              }
+                          });
+                      }
+                  });
+              }
+
+              static String hex(Object o) {
+                  if (o instanceof byte[]) {
+                      byte[] b = (byte[]) o;
+                      StringBuilder sb = new StringBuilder("bytes[" + b.length + "]");
+                      for (int i = 0; i < b.length && i < 40; i++) sb.append(String.format(" %02x", b[i] & 0xff));
+                      return sb.toString();
+                  }
+                  return String.valueOf(o);
+              }
+
+              final Handler tw = new Handler(Looper.getMainLooper(), new Handler.Callback() {
+                  @Override
+                  public boolean handleMessage(Message m) {
+                      count++;
+                      L(String.format("MCU what=0x%x arg1=%d (0x%x) arg2=%d (0x%x) obj=%s", m.what, m.arg1, m.arg1, m.arg2, m.arg2, hex(m.obj)));
+                      return true;
+                  }
+              });
+
+              boolean openTw(int mode, int from, int to, int[] extra) {
+                  closeTw();
+                  try {
+                      cls = Class.forName("android.tw.john.TWUtil");
+                      if (mode == 1) {
+                          util = cls.getConstructor(int.class).newInstance(1);
+                      } else {
+                          util = cls.getConstructor().newInstance();
+                      }
+                      int n = (to - from + 1) + (extra == null ? 0 : extra.length);
+                      short[] ids = new short[n];
+                      int k = 0;
+                      for (int i = from; i <= to; i++) ids[k++] = (short) i;
+                      if (extra != null) for (int e : extra) ids[k++] = (short) e;
+                      Object r = cls.getMethod("open", short[].class).invoke(util, (Object) ids);
+                      cls.getMethod("start").invoke(util);
+                      cls.getMethod("addHandler", String.class, Handler.class).invoke(util, "volprobe", tw);
+                      wr3 = cls.getMethod("write", int.class, int.class, int.class);
+                      try {
+                          wr2 = cls.getMethod("write", int.class, int.class);
+                      } catch (Throwable t) {
+                          wr2 = null;
+                      }
+                      L("TWUtil відкрито: режим " + mode + ", id 0x" + Integer.toHexString(from) + "–0x" + Integer.toHexString(to) + ", open=" + r);
+                      return true;
+                  } catch (Throwable t) {
+                      L("TWUtil помилка: " + (t.getCause() != null ? t.getCause() : t));
+                      return false;
+                  }
+              }
+
+              void closeTw() {
+                  try {
+                      if (util != null) {
+                          try { cls.getMethod("removeHandler", String.class).invoke(util, "volprobe"); } catch (Throwable ignored) { }
+                          try { cls.getMethod("stop").invoke(util); } catch (Throwable ignored) { }
+                          try { cls.getMethod("close").invoke(util); } catch (Throwable ignored) { }
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  util = null;
+              }
+
+              Button btn(String t, View.OnClickListener l) {
+                  Button b = new Button(this);
+                  b.setText(t);
+                  b.setTextSize(13);
+                  b.setOnClickListener(l);
+                  return b;
+              }
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setBackgroundColor(0xFF101418);
+                  root.setPadding(12, 8, 12, 8);
+
+                  TextView h = new TextView(this);
+                  h.setText("Проба гучності. Натисни «Слухати», потім міняй штатну гучність (ручка, кермо, екран): вгору, вниз, без звуку. Потім «Зберегти/Копіювати».");
+                  h.setTextColor(0xFFFFB74D);
+                  h.setTextSize(14);
+                  root.addView(h);
+
+                  LinearLayout r1 = new LinearLayout(this);
+                  r1.addView(btn("Слухати 0x000–0x3FF", new View.OnClickListener() {
+                      public void onClick(View v) { openTw(0, 0x000, 0x3ff, new int[]{0x9e00, 0x9e11}); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r1.addView(btn("0x400–0x7FF", new View.OnClickListener() {
+                      public void onClick(View v) { openTw(0, 0x400, 0x7ff, null); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r1.addView(btn("0x800–0xBFF", new View.OnClickListener() {
+                      public void onClick(View v) { openTw(0, 0x800, 0xbff, null); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r1.addView(btn("0xC00–0xFFF", new View.OnClickListener() {
+                      public void onClick(View v) { openTw(0, 0xc00, 0xfff, null); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  root.addView(r1);
+
+                  LinearLayout r2 = new LinearLayout(this);
+                  r2.addView(btn("Режим 1: 0x000–0x3FF", new View.OnClickListener() {
+                      public void onClick(View v) { openTw(1, 0x000, 0x3ff, new int[]{0x9e00, 0x9e11}); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r2.addView(btn("Режим 1: 0x400–0x7FF", new View.OnClickListener() {
+                      public void onClick(View v) { openTw(1, 0x400, 0x7ff, null); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r2.addView(btn("9E00–9EFF", new View.OnClickListener() {
+                      public void onClick(View v) { openTw(0, 0x9e00, 0x9eff, null); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r2.addView(btn("Зупинити", new View.OnClickListener() {
+                      public void onClick(View v) { closeTw(); L("TWUtil закрито"); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  root.addView(r2);
+
+                  LinearLayout r3 = new LinearLayout(this);
+                  r3.addView(btn("Копіювати", new View.OnClickListener() {
+                      public void onClick(View v) {
+                          ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("volprobe", log.toString()));
+                          L("скопійовано");
+                      }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r3.addView(btn("Зберегти файл", new View.OnClickListener() {
+                      public void onClick(View v) { save(); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  r3.addView(btn("Очистити", new View.OnClickListener() {
+                      public void onClick(View v) { log.setLength(0); out.setText(""); }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  root.addView(r3);
+
+                  LinearLayout r4 = new LinearLayout(this);
+                  final EditText eId = new EditText(this), eA = new EditText(this), eB = new EditText(this);
+                  eId.setHint("id hex");
+                  eA.setHint("arg1 (число)");
+                  eB.setHint("arg2 (число)");
+                  for (EditText e : new EditText[]{eId, eA, eB}) {
+                      e.setTextColor(0xFFFFFFFF);
+                      e.setHintTextColor(0xFF888888);
+                      e.setSingleLine(true);
+                      e.setTextSize(13);
+                      r4.addView(e, new LinearLayout.LayoutParams(0, -2, 1));
+                  }
+                  r4.addView(btn("Надіслати", new View.OnClickListener() {
+                      public void onClick(View v) {
+                          try {
+                              if (util == null) { L("спочатку натисни «Слухати»"); return; }
+                              int id = Integer.parseInt(eId.getText().toString().trim(), 16);
+                              int a = eA.getText().toString().trim().isEmpty() ? 0 : Integer.parseInt(eA.getText().toString().trim());
+                              int bb = eB.getText().toString().trim().isEmpty() ? 0 : Integer.parseInt(eB.getText().toString().trim());
+                              Object r = wr3.invoke(util, id, a, bb);
+                              L("write(0x" + Integer.toHexString(id) + "," + a + "," + bb + ") → " + r);
+                          } catch (Throwable t) {
+                              L("помилка write: " + (t.getCause() != null ? t.getCause() : t));
+                          }
+                      }
+                  }), new LinearLayout.LayoutParams(0, -2, 1));
+                  root.addView(r4);
+
+                  out = new TextView(this);
+                  out.setTextColor(0xFFECEFF1);
+                  out.setTextSize(11);
+                  out.setTypeface(android.graphics.Typeface.MONOSPACE);
+                  out.setTextIsSelectable(true);
+                  sv = new ScrollView(this);
+                  sv.addView(out);
+                  root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+                  setContentView(root);
+
+                  if (Build.VERSION.SDK_INT >= 23) {
+                      try { requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1); } catch (Throwable ignored) { }
+                  }
+                  L("Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + "), " + Build.MODEL);
+                  startWatch();
+                  openTw(0, 0x000, 0x3ff, new int[]{0x9e00, 0x9e11});
+              }
+
+              void startWatch() {
+                  final AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                  for (int s = 0; s < 11; s++) {
+                      try {
+                          lastVol[s] = am.getStreamVolume(s);
+                          L("потік " + s + ": гучн. " + lastVol[s] + "/" + am.getStreamMaxVolume(s));
+                      } catch (Throwable t) {
+                          lastVol[s] = -1;
+                      }
+                  }
+                  // опитування гучності потоків Android
+                  ui.postDelayed(new Runnable() {
+                      @Override
+                      public void run() {
+                          for (int s = 0; s < 11; s++) {
+                              try {
+                                  int v = am.getStreamVolume(s);
+                                  if (v != lastVol[s]) {
+                                      L("ANDROID потік " + s + ": " + lastVol[s] + " → " + v + ", mute=" + (Build.VERSION.SDK_INT >= 23 ? am.isStreamMute(s) : false));
+                                      lastVol[s] = v;
+                                  }
+                              } catch (Throwable ignored) {
+                              }
+                          }
+                          ui.postDelayed(this, 300);
+                      }
+                  }, 300);
+                  // зміни Settings
+                  try {
+                      getContentResolver().registerContentObserver(Settings.System.CONTENT_URI, true, new ContentObserver(ui) {
+                          @Override
+                          public void onChange(boolean self, Uri uri) {
+                              String val = "";
+                              try {
+                                  if (uri != null && uri.getLastPathSegment() != null) val = " = " + Settings.System.getString(getContentResolver(), uri.getLastPathSegment());
+                              } catch (Throwable ignored) {
+                              }
+                              L("SETTINGS.System " + uri + val);
+                          }
+                      });
+                      getContentResolver().registerContentObserver(Settings.Global.CONTENT_URI, true, new ContentObserver(ui) {
+                          @Override
+                          public void onChange(boolean self, Uri uri) {
+                              L("SETTINGS.Global " + uri);
+                          }
+                      });
+                      getContentResolver().registerContentObserver(Settings.Secure.CONTENT_URI, true, new ContentObserver(ui) {
+                          @Override
+                          public void onChange(boolean self, Uri uri) {
+                              L("SETTINGS.Secure " + uri);
+                          }
+                      });
+                  } catch (Throwable t) {
+                      L("observer помилка: " + t);
+                  }
+                  // усі корисні трансляції гучності
+                  IntentFilter f = new IntentFilter();
+                  f.addAction("android.media.VOLUME_CHANGED_ACTION");
+                  f.addAction("android.media.STREAM_MUTE_CHANGED_ACTION");
+                  f.addAction("android.media.MASTER_VOLUME_CHANGED_ACTION");
+                  f.addAction("android.media.MASTER_MUTE_CHANGED_ACTION");
+                  f.addAction("android.media.RINGER_MODE_CHANGED");
+                  f.addAction("com.tw.volume.change");
+                  f.addAction("com.tw.action.VOLUME");
+                  registerReceiver(new BroadcastReceiver() {
+                      @Override
+                      public void onReceive(Context c, Intent i) {
+                          StringBuilder sb = new StringBuilder("BROADCAST " + i.getAction());
+                          if (i.getExtras() != null) {
+                              for (String k : i.getExtras().keySet()) sb.append(' ').append(k).append('=').append(i.getExtras().get(k));
+                          }
+                          L(sb.toString());
+                      }
+                  }, f);
+              }
+
+              void save() {
+                  String name = "volprobe_" + new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".txt";
+                  File[] dirs = {android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), android.os.Environment.getExternalStorageDirectory(), getExternalFilesDir(null), getFilesDir()};
+                  for (File d : dirs) {
+                      try {
+                          if (d == null) continue;
+                          d.mkdirs();
+                          File f = new File(d, name);
+                          FileOutputStream fo = new FileOutputStream(f);
+                          fo.write(log.toString().getBytes("UTF-8"));
+                          fo.close();
+                          L("збережено: " + f);
+                          return;
+                      } catch (Throwable ignored) {
+                      }
+                  }
+                  L("не вдалось зберегти, скористайся «Копіювати»");
+              }
+
+              @Override
+              protected void onDestroy() {
+                  closeTw();
+                  super.onDestroy();
+              }
+          }
+
+          EOF
+
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk VolProbe_v1.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VolProbe_v1
+          path: VolProbe_v1.apk
